@@ -58,4 +58,4 @@ java -jar target/phms-1.0.jar
 - 启动后，在第二个终端设置相同的 `DEMO_PASSWORD`，可使用 Node.js 22 执行 `node scripts/smoke.mjs`。这会新增一条模拟预约并取消，**仅在演示库上运行**。
 - [系统结构与数据模型](docs/architecture.md) · [GitHub 上传步骤与数据安全](docs/publication.md) · [验证记录](docs/verification.md)
 
-此项目保留课程时期的框架版本，未做生产环境安全审计。请将它限定在本地教学环境中使用。Redis 和 RabbitMQ 扩展默认关闭。AI 问答默认仅给出本地提示。
+此项目保留课程时期的框架版本，未做生产环境安全审计。请将它限定在本地教学环境中使用。Redis 和 RabbitMQ 扩展默认关闭。
