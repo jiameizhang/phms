@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.phms.mapper.MedicMapper">
+    <resultMap id="BaseResultMap" type="com.phms.pojo.Medic">
+
+        <id column="medicId" jdbcType="BIGINT" property="medicId" />
+        <result column="medic_name" jdbcType="VARCHAR" property="medic_name" />
+        <result column="medic_price" jdbcType="VARCHAR" property="medic_price" />
+        <result column="medic_info" jdbcType="VARCHAR" property="medic_info" />
+        <result column="produce_time" jdbcType="TIMESTAMP" property="produce_time" />
+        <result column="out_time" jdbcType="TIMESTAMP" property="out_time" />
+    </resultMap>
+    <select id="getAllByLimit" resultMap="BaseResultMap">
+        select medicId,medic_name,medic_price,medic_info,produce_time,out_time from medic
+    </select>
+    
+        <select id="getMedicById" resultType="com.phms.pojo.Medic" parameterType="int">
+        SELECT * FROM medic WHERE id = #{id}
+    </select>
+</mapper>

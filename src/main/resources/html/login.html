@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>登录页面</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 引入字体和图标 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <script th:src="@{/js/jquery.min.js}" src="/js/jquery.min.js"></script>
+  <link th:href="@{/plug/layui/css/layui.css}" rel="stylesheet">
+  <script th:src="@{/plug/layui/layui.all.js}" src="/plug/layui/layui.all.js"></script>
+
+  <style>
+	.back-home {
+	  position: absolute;
+	  top: 20px;
+	  right: 20px;
+	  font-size: 14px;
+	  color: #fff;
+	  text-decoration: none;
+	  font-weight: 500;
+	  transition: color 0.3s ease;
+	}
+
+	.back-home:hover {
+	  color: rgb(82, 165, 152); /* 鼠标悬停时颜色变化 */
+	}
+
+
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: url('imgs/bg.jpg') no-repeat center center fixed;
+      background-size: cover;
+    }
+
+    .overlay {
+      background: rgba(0, 0, 0, 0.5);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+    }
+
+    .login-wrapper {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .login-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      padding: 40px;
+      width: 350px;
+      color: #fff;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 300;
+      font-size: 28px;
+    }
+
+    .input-wrapper {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .input-wrapper label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #eee;
+    }
+
+    .input2 {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input2:focus {
+      background: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+    }
+
+    .error-userName, .error-pass {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      font-size: 12px;
+      color: #ff6b6b;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .input3, .input4 {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: 0.3s ease;
+      font-weight: 600;
+    }
+
+    .input3 {
+      background: linear-gradient(135deg, #00c9ff, #92fe9d);
+      color: #222;
+    }
+
+    .input3:hover {
+      opacity: 0.9;
+    }
+
+    .input4 {
+      background: #ffffff44;
+      color: #fff;
+      border: 1px solid #fff;
+    }
+
+    .input4:hover {
+      background: #ffffff66;
+    }
+
+    .warning {
+      border: 1px solid #ff6b6b;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .confirmation {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .showOk {
+      animation: fadeIn 0.5s ease;
+      color: #00e676;
+      font-size: 48px;
+    }
+
+  </style>
+
+  <script>
+    if (window !== top) top.location.href = location.href;
+
+    $(function () {
+      $(".error-pass, .error-userName").hide();
+      $(".overlay").hide();
+      $(".confirmation").hide();
+    });
+
+    function validateForm() {
+      let countErrors = 0;
+      const userName = $("#name");
+      const passInput = $("#password");
+
+      if (userName.val().trim() === "") {
+        $(".error-userName").fadeIn().text("用户名不能为空");
+        userName.addClass("warning");
+        countErrors++;
+      } else {
+        userName.removeClass("warning");
+      }
+
+      if (passInput.val().length < 5) {
+        $(".error-pass").fadeIn().text("密码长度不能小于5个字符");
+        passInput.addClass("warning");
+        countErrors++;
+      } else {
+        passInput.removeClass("warning");
+      }
+
+      setTimeout(() => {
+        $(".error-userName, .error-pass").fadeOut();
+      }, 2000);
+
+      if (countErrors === 0) {
+        $(".overlay").fadeIn();
+        $(".confirmation").fadeIn().html('<div class="showOk"><i class="fa-solid fa-spinner fa-spin"></i></div>');
+        login();
+      }
+    }
+
+    function login() {
+      const param = {
+        username: $.trim($("#name").val()),
+        password: $.trim($("#password").val())
+      };
+
+      $.ajax({
+        type: "POST",
+        async: true,
+        data: param,
+        dataType: 'json',
+        url: "/login",
+        success: function (data) {
+          if (data.result === "success") {
+            window.location.href = "/main";
+          } else {
+            layer.alert(data.message === "PASSWORD_ERR" || data.message === "USERNAME_NOT_EXIST"
+              ? '用户名或密码错误' : '登陆失败！请联系管理员。', { icon: 2 });
+            $("#name, #password").val("");
+            $(".overlay, .confirmation").hide();
+          }
+        },
+        error: function () {
+          layer.alert('系统错误，请稍后再试！', { icon: 2 });
+          $(".overlay, .confirmation").hide();
+        }
+      });
+    }
+
+    function regist() {
+      window.location.href = "/regist";
+    }
+
+    function key_down(num) {
+      if (num == 13) {
+        const name = $.trim($("#name").val());
+        const pass = $.trim($("#password").val());
+        if (name && pass) validateForm();
+        else layer.closeAll();
+      }
+    }
+  </script>
+</head>
+
+<body onkeydown="key_down(event.keyCode)">
+  <div class="overlay"></div>
+  <div class="confirmation"></div>
+
+  <div class="login-wrapper">
+    <div class="login-box">
+		<a href="/" class="back-home">返回首页</a>
+      <h2>预约系统</h2>
+      <p style="text-align:center">课程大作业 · 仅供演示</p>
+      <form>
+        <div class="input-wrapper">
+          <label>用户名</label>
+          <input type="text" id="name" class="input2" placeholder="请输入用户名">
+          <div class="error-userName"></div>
+        </div>
+        <div class="input-wrapper">
+          <label>密码</label>
+          <input type="password" id="password" class="input2" placeholder="请输入密码">
+          <div class="error-pass"></div>
+        </div>
+        <input type="button" value="登录" class="input3" onclick="validateForm()">
+        <input type="button" value="注册" class="input4" onclick="regist()">
+      </form>
+    </div>
+  </div>
+</body>
+</html>

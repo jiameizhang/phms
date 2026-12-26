@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面管理系统</title>
+    <style>
+    @charset "UTF-8";
+
+    :root {
+        --primary-color: #4A90E2;
+        --primary-light: rgba(74, 144, 226, 0.1);
+        --primary-hover: #3a7bc8;
+        --success-color: #27AE60;
+        --danger-color: #EB5757;
+        --text-color: #2D3748;
+        --text-light: #718096;
+        --border-color: #E2E8F0;
+        --bg-color: #F7FAFC;
+        --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    html {
+        font-size: 14px;
+        color: var(--text-color);
+        background: var(--bg-color);
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        margin: 0;
+        padding: 0;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+        margin: 20px auto;
+        width: 90%;
+        max-width: 1200px;
+    }
+
+    .first_div {
+        background-color: #fff;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: var(--card-shadow);
+        padding: 0;
+        min-height: 400px;
+        overflow: hidden;
+    }
+
+    /* 标题栏优化 */
+    .title_div {
+        padding: 16px 24px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-color);
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .title-text {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--primary-color);
+    }
+
+    .title-text i {
+        font-size: 16px;
+    }
+
+    /* 卡片优化 */
+    .page-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .page-card {
+        background-color: white;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        height: 160px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .page-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-card-header {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 16px;
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    .page-card-body {
+        padding: 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .page-card-desc {
+        color: var(--text-light);
+        font-size: 13px;
+        line-height: 1.4;
+        margin-bottom: 12px;
+        flex: 1;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .page-card-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 12px 16px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* 操作按钮优化 */
+    .action-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid var(--border-color);
+        margin-left: 8px;
+        color: var(--text-light);
+    }
+
+    .action-btn:hover {
+        background-color: var(--primary-light);
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .action-btn.edit:hover {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+
+    .action-btn.delete:hover {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+
+    /* 高级表格设计 */
+    .data_table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 0;
+    }
+
+    .data_table thead tr {
+        background-color: #F8FAFC;
+    }
+
+    .data_table th {
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-color);
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        background-color: #F8FAFC;
+    }
+
+    .data_table td {
+        padding: 16px;
+        font-size: 13px;
+        color: var(--text-color);
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+    }
+
+    .data_table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .data_table tr:hover td {
+        background-color: var(--primary-light);
+    }
+
+    /* 操作列优化 - 并排左右居中 */
+    .action-cell {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .table-action-btn {
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .table-action-btn.edit {
+        background-color: rgba(39, 174, 96, 0.1);
+        color: var(--success-color);
+        border: 1px solid rgba(39, 174, 96, 0.2);
+    }
+
+    .table-action-btn.edit:hover {
+        background-color: rgba(39, 174, 96, 0.2);
+    }
+
+    .table-action-btn.delete {
+        background-color: rgba(235, 87, 87, 0.1);
+        color: var(--danger-color);
+        border: 1px solid rgba(235, 87, 87, 0.2);
+    }
+
+    .table-action-btn.delete:hover {
+        background-color: rgba(235, 87, 87, 0.2);
+    }
+
+    /* 弹窗优化 */
+    #pageModal {
+        display: none;
+        padding: 0;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        padding: 16px 24px;
+        background-color: white;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-color);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .error-msg {
+        color: var(--danger-color);
+        font-size: 12px;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .modal-footer {
+        padding: 16px 24px;
+        background-color: #f9fafb;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    /* 按钮样式统一 */
+    .btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-hover);
+    }
+
+    .btn-default {
+        background-color: white;
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-default:hover {
+        background-color: #f8f9fa;
+    }
+
+    /* 子页面视图优化 */
+    .subpage-container {
+        padding: 20px;
+    }
+
+    .subpage-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .back-btn {
+        color: var(--primary-color);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+        color: var(--primary-hover);
+    }
+
+    .current-page-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    /* 空状态优化 */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-light);
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #e2e8f0;
+        margin-bottom: 12px;
+        opacity: 0.6;
+    }
+
+    .empty-state p {
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .page-cards {
+            grid-template-columns: 1fr;
+        }
+        
+        .title_div {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .subpage-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .action-cell {
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .table-action-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="first_div">
+            <div class="title_div">
+                <div class="title-text">
+                    <i class="fas fa-sitemap"></i> 
+                    <span>页面管理</span>
+                </div>
+                <button class="btn btn-primary" onclick="showAddPageModal(0)" id="addMainPageBtn">
+                    <i class="fas fa-plus"></i> 添加主页面
+                </button>
+            </div>
+            
+            <!-- 主页面视图 -->
+            <div id="mainPageView">
+                <div class="page-cards" id="pageCards">
+                    <!-- 主页面卡片将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 子页面视图 -->
+            <div id="subpageView" style="display:none;">
+                <div class="subpage-container">
+                    <div class="subpage-header">
+                        <div class="back-btn" onclick="backToMainView()">
+                            <i class="fas fa-arrow-left"></i> 返回主页面
+                        </div>
+                        <div class="current-page-title" id="currentPageTitle"></div>
+                        <button class="btn btn-primary" onclick="showAddPageModal(currentParentId)" id="addSubpageBtn">
+                            <i class="fas fa-plus"></i> 添加子页面
+                        </button>
+                    </div>
+                    
+                    <table class="data_table">
+                        <thead>
+                            <tr>
+                                <th>页面名称</th>
+                                <th>URL</th>
+                                <th>排序</th>
+                                <th style="width: 150px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subpageTableBody">
+                            <!-- 子页面表格内容将在这里动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div id="pageModal" style="display:none;">
+        <div class="modal-header" id="modalTitle">添加页面</div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="modalPageName">页面名称</label>
+                <input type="text" id="modalPageName" class="form-control" placeholder="请输入页面名称">
+                <span id="nameError" class="error-msg"></span>
+            </div>
+            <div class="form-group" id="urlFormGroup">
+                <label for="modalPageUrl">页面URL</label>
+                <input type="text" id="modalPageUrl" class="form-control" placeholder="请输入页面URL">
+                <span id="urlError" class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="modalPageDesc">页面描述</label>
+                <textarea id="modalPageDesc" class="form-control" rows="3" placeholder="请输入页面描述"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-default" onclick="layer.closeAll()">取消</button>
+            <button class="btn btn-primary" id="modalSubmitBtn">保存</button>
+        </div>
+        <input type="hidden" id="modalPageId">
+        <input type="hidden" id="modalParentId">
+    </div>
+
+    <script src="/js/jquery/jquery-3.3.1.js"></script>
+    <script src="/plug/layui/layui.js"></script>
+    <script src="/js/layer/layer.js"></script>
+    
+    <script th:inline="javascript">
+    // 全局变量
+    var currentParentId = 0;
+    var allPages = [[${pageList}]] || [];
+    
+    // 页面加载完成后初始化
+    $(function(){
+        renderMainPageCards();
+        
+        // 弹窗提交按钮事件
+        $('#modalSubmitBtn').click(function(){
+            savePage();
+        });
+    });
+    
+    // 渲染主页面卡片
+    function renderMainPageCards() {
+        var mainPages = allPages.filter(page => page.parentId === 0);
+        var cardsHtml = '';
+        
+        if (mainPages.length === 0) {
+            cardsHtml = `
+                <div class="empty-state" style="grid-column:1/-1">
+                    <i class="fas fa-folder-open"></i>
+                    <p>暂无主页面，点击上方按钮添加</p>
+                </div>
+            `;
+        } else {
+            // 按levelIndex排序
+            mainPages.sort((a, b) => a.levelIndex - b.levelIndex);
+            
+            mainPages.forEach(page => {
+                cardsHtml += `
+                    <div class="page-card" onclick="showSubpages(${page.pageId}, '${escapeHtml(page.name)}')">
+                        <div class="page-card-header">
+                            ${escapeHtml(page.name)}
+                        </div>
+                        <div class="page-card-body">
+                            <div class="page-card-desc">
+                                ${escapeHtml(page.desc || '暂无描述信息')}
+                            </div>
+                        </div>
+                        <div class="page-card-footer">
+                            <div class="action-btn edit" onclick="event.stopPropagation();showEditPageModal(${page.pageId})">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div class="action-btn delete" onclick="event.stopPropagation();confirmDeletePage(${page.pageId})">
+                                <i class="fas fa-trash"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        $('#pageCards').html(cardsHtml);
+    }
+    
+    // 显示子页面表格视图
+    function showSubpages(parentId, parentName) {
+        currentParentId = parentId;
+        $('#currentPageTitle').text(parentName + ' - 子页面管理');
+        $('#mainPageView').hide();
+        $('#subpageView').show();
+        
+        // 隐藏添加主页面按钮，显示添加子页面按钮
+        $('#addMainPageBtn').hide();
+        $('#addSubpageBtn').show();
+        
+        renderSubpageTable(parentId);
+    }
+    
+    // 返回主页面视图
+    function backToMainView() {
+        $('#subpageView').hide();
+        $('#mainPageView').show();
+        
+        // 显示添加主页面按钮，隐藏添加子页面按钮
+        $('#addMainPageBtn').show();
+        $('#addSubpageBtn').hide();
+    }
+    
+    // 渲染子页面表格
+    function renderSubpageTable(parentId) {
+        var subpages = allPages.filter(page => page.parentId === parentId);
+        var tableHtml = '';
+        
+        if (subpages.length === 0) {
+            tableHtml = `
+                <tr>
+                    <td colspan="4" style="text-align:center;">
+                        <div class="empty-state">
+                            <i class="fas fa-file-alt"></i>
+                            <p>暂无子页面，点击上方按钮添加</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            // 按levelIndex排序
+            subpages.sort((a, b) => a.levelIndex - b.levelIndex);
+            
+            subpages.forEach(page => {
+                tableHtml += `
+                    <tr>
+                        <td>${escapeHtml(page.name)}</td>
+                        <td>${escapeHtml(page.url || '-')}</td>
+                        <td>${page.levelIndex}</td>
+                        <td>
+                            <div class="action-cell">
+                                <button class="table-action-btn edit" onclick="showEditPageModal(${page.pageId})">
+                                    <i class="fas fa-edit"></i> 编辑
+                                </button>
+                                <button class="table-action-btn delete" onclick="confirmDeletePage(${page.pageId})">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        $('#subpageTableBody').html(tableHtml);
+    }
+    
+    // 显示添加页面弹窗
+    function showAddPageModal(parentId) {
+        $('#modalPageId').val('');
+        $('#modalParentId').val(parentId);
+        $('#modalPageName').val('');
+        $('#modalPageUrl').val('');
+        $('#modalPageDesc').val('');
+        $('.error-msg').text('');
+        
+        var isMainPage = parentId === 0;
+        var title = isMainPage ? "添加主页面" : "添加子页面";
+        
+        $('#modalTitle').text(title);
+        if(isMainPage) {
+            $('#urlFormGroup').hide();
+        } else {
+            $('#urlFormGroup').show();
+        }
+        
+        layer.open({
+            type: 1,
+            title: false,
+            area: ['500px', isMainPage ? '420px' : '450px'],
+            content: $("#pageModal"),
+            closeBtn: 1,
+            shadeClose: true,
+            skin: 'layui-layer-admin-modal'
+        });
+    }
+    
+    // 显示编辑页面弹窗
+    function showEditPageModal(pageId) {
+        var page = allPages.find(p => p.pageId === pageId);
+        if(!page) return;
+        
+        $('#modalPageId').val(page.pageId);
+        $('#modalParentId').val(page.parentId);
+        $('#modalPageName').val(escapeHtml(page.name));
+        $('#modalPageUrl').val(escapeHtml(page.url || ''));
+        $('#modalPageDesc').val(escapeHtml(page.desc || ''));
+        $('.error-msg').text('');
+        
+        var isMainPage = page.parentId === 0;
+        var title = isMainPage ? "编辑主页面" : "编辑子页面";
+        
+        $('#modalTitle').text(title);
+        if(isMainPage) {
+            $('#urlFormGroup').hide();
+        } else {
+            $('#urlFormGroup').show();
+        }
+        
+        layer.open({
+            type: 1,
+            title: false,
+            area: ['500px', isMainPage ? '420px' : '450px'],
+            content: $("#pageModal"),
+            closeBtn: 1,
+            shadeClose: true,
+            skin: 'layui-layer-admin-modal'
+        });
+    }
+    
+    // 保存页面
+    function savePage() {
+        var pageId = $('#modalPageId').val();
+        var parentId = $('#modalParentId').val();
+        var name = $('#modalPageName').val().trim();
+        var url = $('#modalPageUrl').val().trim();
+        var desc = $('#modalPageDesc').val().trim();
+        
+        var isMainPage = parentId === '0';
+        
+        // 表单验证
+        var isValid = true;
+        if(name === '') {
+            $('#nameError').text('页面名称不能为空');
+            isValid = false;
+        } else if(name.length > 20) {
+            $('#nameError').text('名称不能超过20个字符');
+            isValid = false;
+        }
+        
+        if(!isMainPage && url === '') {
+            $('#urlError').text('页面URL不能为空');
+            isValid = false;
+        }
+        
+        if(!isValid) return;
+        
+        var pageData = {
+            pageId: pageId ? parseInt(pageId) : null,
+            parentId: parseInt(parentId),
+            name: name,
+            url: isMainPage ? null : url,
+            desc: desc
+        };
+        
+        if(!pageId) {
+            // 新增页面 - 计算新的levelIndex
+            var maxLevelIndex = 0;
+            allPages.forEach(p => {
+                if(p.parentId === parseInt(parentId) && p.levelIndex > maxLevelIndex) {
+                    maxLevelIndex = p.levelIndex;
+                }
+            });
+            
+            var parentPage = allPages.find(p => p.pageId === parseInt(parentId));
+            pageData.levelType = parentId === 0 ? 0 : (parentPage ? parentPage.levelType + 1 : 0);
+            pageData.levelIndex = maxLevelIndex + 1;
+            pageData.deleteFlag = 0;
+        }
+        
+        var url = pageId ? '/admin/updatePageById' : '/admin/addPage';
+        
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: pageData,
+            dataType: 'json',
+            success: function(response) {
+                layer.closeAll();
+                
+                if(pageId) {
+                    // 更新现有页面
+                    var index = allPages.findIndex(p => p.pageId === parseInt(pageId));
+                    if(index !== -1) {
+                        allPages[index] = {...allPages[index], ...pageData};
+                    }
+                    layer.msg('页面更新成功', {icon: 1});
+                    
+                    // 刷新当前视图
+                    refreshCurrentView();
+                } else {
+                    // 添加新页面
+                    allPages.push(response);
+                    layer.msg('页面添加成功', {icon: 1});
+                    
+                    // 刷新当前视图
+                    refreshCurrentView();
+                }
+            },
+            error: function() {
+                layer.msg('操作失败，请重试', {icon: 2});
+            }
+        });
+    }
+    
+    // 刷新当前视图
+    function refreshCurrentView() {
+        if(currentParentId === 0) {
+            renderMainPageCards();
+        } else {
+            renderSubpageTable(currentParentId);
+        }
+    }
+    
+    // 确认删除页面
+    function confirmDeletePage(pageId) {
+        layer.confirm('确定要删除这个页面吗？', {
+            icon: 3,
+            title: '警告',
+            btn: ['确定', '取消'],
+            skin: 'layui-layer-admin-modal'
+        }, function(index){
+            deletePage(pageId);
+            layer.close(index);
+        });
+    }
+    
+    // 删除页面
+    function deletePage(pageId) {
+        var page = allPages.find(p => p.pageId === pageId);
+        if(!page) return;
+        
+        // 检查是否有子页面
+        var hasChildren = allPages.some(p => p.parentId === pageId);
+        if(hasChildren) {
+            layer.msg('该页面包含子页面，请先删除子页面', {icon: 2});
+            return;
+        }
+        
+        $.ajax({
+            type: 'POST',
+            url: '/admin/delPageById',
+            data: {id: pageId},
+            dataType: 'json',
+            success: function(response) {
+                if(response.result === 'success') {
+                    allPages = allPages.filter(p => p.pageId !== pageId);
+                    
+                    // 刷新当前视图
+                    refreshCurrentView();
+                    
+                    layer.msg('页面删除成功', {icon: 1});
+                } else {
+                    layer.msg('删除失败', {icon: 2});
+                }
+            },
+            error: function() {
+                layer.msg('删除失败，请重试', {icon: 2});
+            }
+        });
+    }
+    
+    // HTML转义函数
+    function escapeHtml(unsafe) {
+        if(!unsafe) return '';
+        return unsafe.toString()
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+    </script>
+</body>
+</html>

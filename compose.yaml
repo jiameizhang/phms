@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: phms_demo
+      MYSQL_USER: phms
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      TZ: Asia/Shanghai
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/demo-data.sql:/docker-entrypoint-initdb.d/02-demo-data.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u phms phms_demo -e 'SELECT 1 FROM user LIMIT 1'
+      interval: 5s
+      retries: 30
+      timeout: 4s
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DB_URL: "jdbc:mysql://db:3306/phms_demo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false"
+      DB_USERNAME: phms
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Use at least 12 characters}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8086}:8086"
+    volumes:
+      - avatars:/app/runtime
+volumes:
+  dbdata:
+  avatars:

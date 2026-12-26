@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>医生就诊管理</title>
+    <link type="text/css" rel="stylesheet" th:href="@{/css/page.css}"/>
+    <script type="text/javascript" th:src="@{/js/jquery/jquery-3.3.1.js}"></script>
+    <!-- mmGrid -->
+    <link rel="stylesheet" type="text/css" th:href="@{/plug/mmGrid/mmGrid.css}"/>
+    <script type="text/javascript" th:src="@{/plug/mmGrid/mmGrid.js}"></script>
+    <!-- mmGrid page -->
+    <link rel="stylesheet" type="text/css" th:href="@{/plug/mmGrid/mmPaginator.css}"/>
+    <script type="text/javascript" th:src="@{/plug/mmGrid/mmPaginator.js}"></script>
+    <!-- layer -->
+    <link type="text/css" rel="stylesheet" th:href="@{/plug/layui/css/layui.css}" media="all"/>
+    <script type="text/javascript" th:src="@{/plug/layui/layui.js}" charset="utf-8"></script>
+    <link type="text/css" rel="stylesheet" th:href="@{/js/layer/skin/layer.css}"/>
+    <script type="text/javascript" th:src="@{/js/layer/layer.js}"></script>
+    <style type="text/css">
+    </style>
+    <style type="text/css">
+        .diagnosis-btn {
+            margin: 2px;
+        }
+
+        .layui-table-cell {
+            height: auto;
+            white-space: normal;
+        }
+    </style>
+</head>
+<body>
+<div style="margin-left:15px; width: 98%">
+    <div class="first_div" style="border:none;">
+        <table class="param_table" style="margin-left:10px;">
+            <tr>
+                <td style="width:150px;">
+                    <span>宠物名称：</span>
+                    <input type="text" id="name" name="name" class="input_0"/>
+                </td>
+                <td style="width:150px;">
+                    <span>主人姓名：</span>
+                    <input type="text" id="userName" name="userName" class="input_0"/>
+                </td>
+                <td style="width:150px;">
+                    <span>预约号：</span>
+                    <input type="text" id="appointmentNo" name="appointmentNo" class="input_0"/>
+                </td>
+                <td>
+                    <div class="layui-btn-group">
+                        <button class="layui-btn" onclick="search()">查询</button>
+                        <button class="layui-btn layui-btn-normal" onclick="resetSearch()">重置</button>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div style="margin:3px 10px 10px 10px;"></div>
+        <div id="diagnosisGrid" style="margin-top:5px;"></div>
+        <div id="diagnosisPaginator" align="right" style="margin-right:10px;"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(function () {
+        initDiagnosisGrid();
+    });
+
+    function initDiagnosisGrid() {
+        $('#diagnosisGrid').mmGrid({
+            root: 'rows',
+            url: "/user/diagnosis/getAllByLimitDoctor",
+            width: 'auto',
+            height: 'auto',
+            fullWidthRows: true,
+            showBackboard: false,
+            indexCol: true,
+            params: function () {
+                return {
+                    name: $.trim($("#name").val()),
+                    userName: $.trim($("#userName").val()),
+                    appointmentNo: $.trim($("#appointmentNo").val())
+                };
+            },
+            cols: [
+                {title: 'ID', name: 'id', width: 60, hidden: true},
+                {title: '预约号', name: 'appointmentNo', width: 130},
+                {title: '宠物名称', name: 'name', width: 80},
+                {title: '主人姓名', name: 'userName', width: 80},
+                {title: '联系电话', name: 'phone', width: 100},
+                {title: '医生姓名', name: 'doctorName', width: 80},
+                {title: '诊断结果', name: 'diagnosis', width: 120},
+                {title: '治疗方案', name: 'treatment', width: 120},
+                {title: '处方', name: 'prescription', width: 120},
+                {title: '就诊时间', name: 'createTime', width: 100},
+                {
+                    title: '状态', name: 'status', width: 80, renderer: function (val) {
+                        switch (val) {
+                            case 1:
+                                return "<span class='layui-badge layui-bg-orange'>申请中</span>";
+                            case 2:
+                                return "<span class='layui-badge layui-bg-blue'>已通过</span>";
+                            case 3:
+                                return "<span class='layui-badge layui-bg-gray'>不通过</span>";
+                            case 4:
+                                return "<span class='layui-badge layui-bg-green'>已完成</span>";
+                            default:
+                                return "<span class='layui-badge'>未知</span>";
+                        }
+                    }
+                },
+                {
+                    title: '操作', name: 'id', width: 150, renderer: function (val, item) {
+                        let buttons = '';
+                        buttons += '<button class="layui-btn layui-btn-sm diagnosis-btn" onclick="startDiagnosis(\'' + item.appointmentNo + '\',' + "\'" + item.id + "\'" + ')">编辑</button>';
+
+
+
+                        return buttons;
+                    }
+                }
+            ],
+            plugins: [
+                $('#diagnosisPaginator').mmPaginator({
+                    totalCountName: 'total',
+                    page: 1,
+                    pageParamName: 'page',
+                    limitParamName: 'limit',
+                    limitList: [10, 20, 30, 50]
+                })
+            ]
+        });
+    }
+
+    function search() {
+        $('#diagnosisGrid').mmGrid().load({"page": 1});
+    }
+
+    function resetSearch() {
+        $("#name").val('');
+        $("#userName").val('');
+        $("#appointmentNo").val('');
+        search();
+    }
+
+    function startDiagnosis(appointmentNo,id) {
+        layer.open({
+            type: 2,
+            title: '填写就诊记录',
+            area: ['900px', '700px'],
+            content: '/user/diagnosis/edit?appointmentNo=' + appointmentNo+'&id='+id,
+            end: function () {
+                $('#diagnosisGrid').mmGrid().load();
+            }
+        });
+    }
+
+    function deleteDiagnosis(id) {
+        layer.confirm('确定要删除这条记录吗？', {icon: 3, title: '提示'}, function (index) {
+            $.ajax({
+                url: '/user/diagnosis/del',
+                type: 'POST',
+                data: {id: id},
+                success: function (res) {
+                    if (res === 'SUCCESS') {
+                        layer.msg('删除成功', {icon: 1});
+                        $('#diagnosisGrid').mmGrid().load();
+                    } else {
+                        layer.msg('删除失败', {icon: 2});
+                    }
+                },
+                error: function () {
+                    layer.msg('请求失败', {icon: 2});
+                }
+            });
+            layer.close(index);
+        });
+    }
+</script>
+</body>
+</html>

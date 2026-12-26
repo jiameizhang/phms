@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>关于我们 - 宠物医院</title>
+
+  <!-- Bootstrap 5 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+  <style>
+    /* ===== 导航栏基础样式 ===== */
+    .navbar {
+      background-color: rgb(48, 171, 153);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 10px 20px;
+    }
+
+    .navbar.blur {
+      background: rgba(61, 143, 138, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* 导航栏链接动画效果 */
+    .navbar-nav .nav-item {
+      position: relative;
+      margin: 0 12px;
+    }
+
+    .navbar-nav .nav-link {
+      position: relative;
+      display: inline-block;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 10px 12px;
+      background: transparent;
+      transition: color 0.3s ease;
+      overflow: hidden;
+    }
+
+    /* 内部的中文和英文切换效果 */
+    .navbar-nav .nav-link span {
+      display: block;
+      transition: opacity 0.4s ease;
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
+      height: 20px;
+    }
+
+    /* 中文显示，英文隐藏 */
+    .navbar-nav .nav-link span.zh {
+      opacity: 1;
+    }
+
+    .navbar-nav .nav-link span.en {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    /* 悬停时中文消失，英文显示 */
+    .navbar-nav .nav-link:hover span.zh {
+      opacity: 0;
+    }
+
+    .navbar-nav .nav-link:hover span.en {
+      opacity: 1;
+    }
+
+    /* 下方液体横线效果 */
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(to right, rgb(5, 216, 210), rgb(128, 255, 255), rgb(5, 216, 210));
+      transition: width 0.4s ease, left 0.4s ease;
+      border-radius: 1px;
+    }
+
+    .navbar-nav .nav-link:hover::after {
+      width: 100%;
+      left: 0;
+    }
+
+    body {
+      margin-top: 60px;
+    }
+
+    /* 视频模块优化 */
+    .video-section {
+      position: relative;
+      margin-top: 100px;
+      padding: 80px 0;
+      background: linear-gradient(45deg, rgba(5, 216, 210, 0.8), rgba(48, 171, 153, 0.8));
+      color: white;
+      text-align: center;
+      border-radius: 20px;
+      box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .video-wrapper {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      height: 450px;
+      z-index: 1;
+      transition: all 0.5s ease;
+    }
+
+    .video-element {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 15px;
+    }
+
+    .video-and-values-section .container {
+      max-width: 1200px;
+    }
+    .video-section, .video-and-values-section {
+      transition: transform 0.3s ease-out;
+    }
+
+    /* 画中画模式样式 */
+    .video-wrapper.pip {
+      position: fixed !important;
+      width: 240px !important;
+      height: 135px !important; /* 16:9比例 */
+      bottom: 20px;
+      right: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      z-index: 9999;
+      transition: all 0.5s ease;
+      transform: none !important;
+    }
+
+    /* 标题通用样式 */
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 16px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      user-select: none;
+      position: relative;
+      padding-bottom: 8px;
+    }
+
+    /* 医院核心竞争力标题 */
+    .core-values-title {
+      color: #666666; /* 高级灰 */
+    }
+
+    .core-values-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 3px;
+      background: linear-gradient(90deg, #bbb, #888, #bbb);
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(136, 136, 136, 0.5);
+    }
+
+    /* 科室标题 */
+    .departments-title {
+      color: #444;
+    }
+
+    .departments-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 3px;
+      background: linear-gradient(90deg, #bbb, #888, #bbb);
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(136, 136, 136, 0.5);
+    }
+
+    /* 竞争力内容区，剩余高度 */
+    .core-values-content {
+      height: calc(100% - 52px); /* 减去标题高度和间距 */
+    }
+
+    /* 左侧服务和高效 */
+    .core-values-left {
+      height: 100%;
+    }
+
+    .core-values-left .core-value-item {
+      flex: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(20, 30, 50, 0.4), rgba(10, 15, 30, 0.6));
+      transition: transform 0.3s ease;
+      position: relative;
+    }
+
+    /* 右侧精湛 */
+    .core-values-right {
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(20, 30, 50, 0.4), rgba(10, 15, 30, 0.6));
+      transition: transform 0.3s ease;
+    }
+
+    /* 图片样式 */
+    .core-value-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+      filter: brightness(0.8);
+      transition: transform 0.3s ease, filter 0.3s ease;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .core-value-item:hover .core-value-bg {
+      transform: scale(1.05);
+      filter: brightness(1);
+    }
+
+    /* 叠加层: 标题和文字 */
+    .core-value-overlay {
+      position: absolute;
+      bottom: 20px;
+      left: 10%;
+      width: 80%;
+      color: #fff;
+      z-index: 2;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      background: rgba(30, 45, 65, 0.4);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 8px 20px;
+      pointer-events: none;
+      user-select: none;
+
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 鼠标悬浮时整体渐显 */
+    .core-value-item:hover .core-value-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 悬浮时卡片上移 */
+    .core-value-item:hover {
+      transform: translateY(-6px);
+    }
+
+    /* ===== 医生卡片样式 ===== */ 
+    .doctor-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      transition: all 0.4s ease;
+      background: #fff;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .doctor-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .doctor-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      transition: transform 0.5s ease;
+    }
+
+    .doctor-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .doctor-card .card-body {
+      padding: 20px 15px;
+      background-color: #fff;
+      text-align: center;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .doctor-card h5 {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .doctor-card .card-body p {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 5px;
+    }
+
+    /* ===== info 悬浮渐显区域 ===== */
+    .doctor-card .info {
+      position: absolute;
+      bottom: 0; /* 完全贴合底部 */
+      left: 0;
+      width: 100%;
+      height: 55%;
+      padding: 25px 20px 20px;
+      background: linear-gradient(to top, rgba(60, 60, 60, 0.95) 70%, transparent);
+      color: #fff;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+      font-size: 14px;
+      overflow-y: auto;
+      backdrop-filter: blur(4px);
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .doctor-card:hover .info {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .doctor-card .info h6 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #fff;
+      position: relative;
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+
+    .doctor-card .info h6::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, #30aba2, #05d8d2);
+    }
+
+    .doctor-card .info p {
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.9;
+    }
+
+    .doctor-card .info p:first-child {
+      margin-top: 15px;
+    }
+
+    .doctor-card .info p:not(:last-child) {
+      margin-bottom: 12px;
+    }
+
+    #our-activities {
+      text-align: center;
+      padding: 50px 0;
+      background-color: #f4f4f4;
+    }
+
+    #our-activities h2 {
+      font-size: 36px;
+      color: #333;
+      margin-bottom: 30px;
+      font-family: 'Arial', sans-serif;
+    }
+
+    ul.thumb {
+      position: relative;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    ul.thumb li {
+      position: relative;
+      margin: 15px;
+      padding: 6px;
+      background: #FFF;
+      width: 150px;
+      height: 130px;
+      box-shadow: 1px 1px 6px #222;
+      transition: all 0.3s ease-in-out;
+      z-index: 0;
+    }
+
+    /* 禁止照片墙缩放 */
+    ul.thumb li:hover {
+      z-index: 10;
+      transform: rotate(0deg) scale(1.5);  /* 只进行缩放，不改变布局 */
+      filter: blur(0px);
+      box-shadow: 8px 8px 24px #111;
+    }
+
+    /* 防止照片墙和视频重叠 */
+    .video-section + .thumb {
+      margin-top: 40px;  /* 增加照片墙与视频之间的间距 */
+    }
+    ul.thumb li img {
+      width: 100%;
+      height: 100%;
+    }
+
+    ul.thumb li:nth-child(1) { transform: rotate(30deg); filter: blur(5px); }
+    ul.thumb li:nth-child(2) { transform: rotate(19deg); filter: blur(4px); }
+    ul.thumb li:nth-child(3) { transform: rotate(-10deg); filter: blur(3px); }
+    ul.thumb li:nth-child(4) { transform: rotate(12deg); filter: blur(2px); }
+    ul.thumb li:nth-child(5) { transform: rotate(-20deg); filter: blur(1px); }
+    ul.thumb li:nth-child(6) { transform: rotate(-8deg); filter: blur(1px); }
+    ul.thumb li:nth-child(7) { transform: rotate(-25deg); filter: blur(1px); }
+    ul.thumb li:nth-child(8) { transform: rotate(50deg); filter: blur(1px); }
+    ul.thumb li:nth-child(9) { transform: rotate(-20deg); filter: blur(1px); }
+    ul.thumb li:nth-child(10) { transform: rotate(-20deg); filter: blur(1px); }
+
+    ul.thumb li:hover {
+      z-index: 10;
+      transform: rotate(0deg) scale(1.5);  /* 只进行缩放，不改变布局 */
+      filter: blur(0px);
+      box-shadow: 8px 8px 24px #111;
+    }
+
+    #our-activities .activity-image {
+      position: relative;
+      animation: animateImages 15s ease-in-out infinite;
+    }
+
+    @keyframes animateImages {
+      0% { left: 0; }
+      25% { left: 20px; }
+      50% { left: 0; }
+      75% { left: -20px; }
+      100% { left: 0; }
+    }
+
+    /* 科室卡片样式 */
+    .department-card {
+      display: flex;
+      margin-bottom: 30px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      background: white;
+      height: 250px;
+    }
+    
+    .department-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .department-image {
+      flex: 0 0 40%;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    .department-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    
+    .department-card:hover .department-image img {
+      transform: scale(1.05);
+    }
+    
+    .department-content {
+      flex: 0 0 60%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .department-content h3 {
+      color: #30aba2;
+      font-weight: 600;
+      margin-bottom: 15px;
+      position: relative;
+      display: inline-block;
+      padding-bottom: 8px;
+    }
+    
+    .department-content h3::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(to right, #30aba2, #05d8d2);
+      border-radius: 2px;
+    }
+    
+    .department-content p {
+      color: #666;
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    
+    .department-content .features {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #888;
+    }
+    
+    .department-content .view-doctors {
+      margin-top: 15px;
+    }
+    
+    .department-content .view-doctors a {
+      color: #30aba2;
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+    
+    .department-content .view-doctors a:hover {
+      color: #05d8d2;
+    }
+    
+    .department-content .view-doctors a i {
+      margin-left: 5px;
+      transition: transform 0.3s ease;
+    }
+    
+    .department-content .view-doctors a:hover i {
+      transform: translateX(3px);
+    }
+    
+    /* 搜索框样式 */
+    #department-search {
+      border: 2px solid #30aba2;
+      border-radius: 8px 0 0 8px;
+      padding: 10px 15px;
+      font-size: 16px;
+    }
+    
+    #search-button {
+      background: #30aba2;
+      border-color: #30aba2;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 20px;
+      transition: all 0.3s ease;
+    }
+    
+    #search-button:hover {
+      background: #05d8d2;
+      border-color: #05d8d2;
+    }
+    
+    /* 医生卡片容器 */
+    .doctor-card-container {
+      padding: 15px;
+    }
+
+    /* 分页按钮样式 - 更高级美观的设计 */
+    .pagination-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+      gap: 10px;
+    }
+
+    .pagination-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #30aba2, #05d8d2);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(48, 171, 162, 0.3);
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(48, 171, 162, 0.4);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #ccc;
+      box-shadow: none;
+    }
+
+    .pagination-btn i {
+      font-size: 1.2rem;
+    }
+
+    .page-info {
+      display: flex;
+      align-items: center;
+      margin: 0 15px;
+      font-size: 16px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    /* 科室分页按钮特殊样式 */
+    .dept-pagination-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 40px;
+      gap: 15px;
+    }
+
+    .dept-pagination-btn {
+      min-width: 120px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #30aba2, #05d8d2);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(48, 171, 162, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dept-pagination-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(48, 171, 162, 0.4);
+    }
+
+    .dept-pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #ccc;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">宠物医院</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" href="/">
+              <span class="zh">首页</span>
+              <span class="en">Home</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/about">
+              <span class="zh">关于我们</span>
+              <span class="en">About</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/service">
+              <span class="zh">服务项目</span>
+              <span class="en">Services</span>
+            </a>
+          </li>
+		  <li class="nav-item">
+		    <a class="nav-link" href="/index">
+		      <span class="zh">登录</span>
+		      <span class="en">Login</span>
+		    </a>
+		  </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="video-and-values-section py-5">
+    <div class="container">
+      <div class="d-flex align-items-stretch gap-4">
+        <!-- 视频部分 -->
+        <div class="video-wrapper flex-grow-1" style="flex-basis: 55%;">
+          <img src="/imgs/home/ph1.jpg" alt="课程大作业 · 演示医院" style="width:100%">
+        </div>
+
+        <!-- 价值观部分 -->
+        <div class="core-values-wrapper flex-grow-1 d-flex flex-column" style="flex-basis: 45%;">
+          <!-- 标题 -->
+          <h2 class="section-title core-values-title">医院核心竞争力</h2>
+
+          <!-- 竞争力内容 -->
+          <div class="core-values-content d-flex gap-3 flex-grow-1">
+            <!-- 左侧并排：服务和高效 -->
+            <div class="core-values-left d-flex flex-column gap-3" style="flex: 1;">
+              <div class="core-value-item position-relative">
+                <img
+                  src="/imgs/home/competence1.jpg"
+                  alt="服务"
+                  class="core-value-bg"
+                />
+                <div class="core-value-overlay">
+                  <h3>服务</h3>
+                  <p>专业的医疗服务，细致入微的关怀体验，为每一只宠物带来安心。</p>
+                </div>
+              </div>
+              <div class="core-value-item position-relative">
+                <img
+                  src="/imgs/home/competence2.jpg"
+                  alt="高效"
+                  class="core-value-bg"
+                />
+                <div class="core-value-overlay">
+                  <h3>高效</h3>
+                  <p>高效的诊疗流程，缩短等待时间，让健康更迅速到达。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧单个：精湛 -->
+            <div class="core-values-right core-value-item position-relative" style="flex: 1;">
+              <img
+                src="/imgs/home/competence3.jpg"
+                alt="精湛"
+                class="core-value-bg"
+              />
+              <div class="core-value-overlay">
+                <h3>精湛</h3>
+                <p>医术精湛的医师团队，保障每一次治疗的专业与精准。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 科室展示部分 -->
+  <section class="departments-section py-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="section-title departments-title">我们的专业科室</h2>
+        <div class="search-box mx-auto" style="max-width: 500px;">
+          <div class="input-group mb-3">
+            <input type="text" id="department-search" class="form-control" placeholder="搜索科室..." aria-label="搜索科室">
+            <button class="btn btn-primary" type="button" id="search-button">
+              <i class="bi bi-search"></i> 搜索
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 科室展示区 -->
+      <div id="departments-container">
+        <!-- 科室卡片将通过JS动态加载 -->
+      </div>
+      
+      <!-- 科室医生展示区 (初始隐藏) -->
+      <div id="department-doctors" class="mt-5" style="display: none;">
+        <div class="text-center">
+          <h3 id="department-title" style="font-weight: 600; color:#30aba2;"></h3>
+          <button class="btn btn-outline-secondary btn-sm mb-4" id="back-to-departments">
+            <i class="bi bi-arrow-left"></i> 返回科室列表
+          </button>
+        </div>
+        <div class="row" id="department-doctors-container">
+          <!-- 科室医生将通过JS动态加载 -->
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section id="our-activities">
+    <h2>我们的活动</h2>
+    <div class="activity-image">
+      <ul class="thumb">
+        <li><img src="imgs/home/about/1.jpg" alt="活动图片1"></li>
+        <li><img src="imgs/home/about/2.jpg" alt="活动图片2"></li>
+        <li><img src="imgs/home/about/3.jpg" alt="活动图片3"></li>
+        <li><img src="imgs/home/about/4.jpg" alt="活动图片4"></li>
+        <li><img src="imgs/home/about/5.jpg" alt="活动图片5"></li>
+        <li><img src="imgs/home/about/6.jpg" alt="活动图片6"></li>
+        <li><img src="imgs/home/about/7.jpg" alt="活动图片7"></li>
+        <li><img src="imgs/home/about/8.jpg" alt="活动图片8"></li>
+        <li><img src="imgs/home/about/9.jpg" alt="活动图片9"></li>
+        <li><img src="imgs/home/about/10.jpg" alt="活动图片10"></li>
+      </ul>
+    </div>
+  </section>
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 科室数据
+    const departments = [
+      {
+        id: 1,
+        name: "全科诊疗科（基础医疗科）",
+        image: "imgs/home/about/general.jpg",
+        description: "负责日常接诊、基础体检、疫苗接种、驱虫、常见病初步诊断（如感冒、腹泻、呕吐等）。",
+        features: "相当于人类的'全科医生'，是宠物医院最基础的科室。"
+      },
+      {
+        id: 2,
+        name: "外科",
+        image: "imgs/home/about/4.jpg",
+        description: "处理需要手术的病例，如绝育手术、骨折修复、肿瘤切除、异物取出、急诊外伤处理等。",
+        features: "配备手术室、麻醉机、监护仪等专业设备。"
+      },
+      {
+        id: 3,
+        name: "内科",
+        image: "imgs/home/about/2.jpg",
+        description: "诊断和治疗非手术类疾病，如消化系统疾病、呼吸系统疾病、内分泌疾病、肾脏/肝脏疾病等。",
+        features: "依赖血液检查、影像诊断（如X光、超声）辅助诊疗。"
+      },
+      {
+        id: 4,
+        name: "皮肤科",
+        image: "imgs/home/about/1.jpg",
+        description: "专注皮肤与毛发问题，如真菌/细菌感染、寄生虫性皮肤病、过敏性疾病等。",
+        features: "配备皮肤刮片镜检、伍德氏灯（检测真菌）等专业设备。"
+      },
+      {
+        id: 5,
+        name: "眼科",
+        image: "imgs/home/about/3.jpg",
+        description: "处理眼部疾病，如结膜炎、角膜炎、白内障、青光眼、眼睑内翻/外翻矫正等。",
+        features: "配备裂隙灯、眼压计、荧光染色剂等专业设备。"
+      },
+      {
+        id: 6,
+        name: "牙科",
+        image: "imgs/home/about/dental.jpg",
+        description: "口腔健康管理，包括牙结石清洗、拔牙、口腔肿瘤切除等。",
+        features: "需麻醉操作，预防宠物牙周病（常见但易被忽视）。"
+      },
+      {
+        id: 7,
+        name: "急诊与重症监护科",
+        image: "imgs/home/about/emergency.jpg",
+        description: "24小时处理紧急情况，如中毒、休克、严重创伤、产后并发症、心脏骤停抢救等。",
+        features: "配备呼吸机、静脉输液泵、急救药物等专业设备。"
+      },
+      {
+        id: 8,
+        name: "影像科",
+        image: "imgs/home/about/imaging.jpg",
+        description: "通过影像技术辅助诊断，如X光、超声、CT/MRI等。",
+        features: "为复杂病例提供精准影像诊断。"
+      },
+      {
+        id: 9,
+        name: "检验科",
+        image: "imgs/home/about/lab.jpg",
+        description: "实验室检测，包括血常规、生化、血气分析、传染病筛查、粪便/尿液检测等。",
+        features: "提供全面的实验室检测服务。"
+      },
+      {
+        id: 10,
+        name: "传染病科",
+        image: "imgs/home/about/infectious.jpg",
+        description: "隔离治疗高传染性疾病，如猫传染性腹膜炎（FIP）、犬细小病毒、狂犬病等。",
+        features: "严格的隔离措施，保障其他宠物安全。"
+      }
+    ];
+
+    // 当前显示的科室列表
+    let currentDepartments = [];
+    let currentDeptPage = 1;
+    const deptPageSize = 5;
+
+    // 加载科室列表
+    function loadDepartments(page = 1, searchTerm = '') {
+      const container = document.getElementById('departments-container');
+      container.innerHTML = '';
+      
+      currentDeptPage = page;
+      const filteredDepts = searchTerm ? 
+        departments.filter(dept => 
+          dept.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+          dept.description.toLowerCase().includes(searchTerm.toLowerCase())
+        ) : 
+        departments;
+      
+      const totalPages = Math.ceil(filteredDepts.length / deptPageSize);
+      const startIdx = (page - 1) * deptPageSize;
+      const endIdx = Math.min(startIdx + deptPageSize, filteredDepts.length);
+      currentDepartments = filteredDepts.slice(startIdx, endIdx);
+      
+      if (currentDepartments.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center py-5"><h4>没有找到匹配的科室</h4></div>';
+        return;
+      }
+      
+      currentDepartments.forEach(department => {
+        const card = document.createElement('div');
+        card.className = 'department-card';
+        card.innerHTML = `
+          <div class="department-image">
+            <img src="${department.image}" alt="${department.name}">
+          </div>
+          <div class="department-content">
+            <h3>${department.name}</h3>
+            <p>${department.description}</p>
+            <div class="features">
+              <i class="bi bi-info-circle"></i> ${department.features}
+            </div>
+            <div class="view-doctors">
+              <a href="#" class="view-doctors-btn" data-dept="${department.name}">
+                查看科室团队 <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      
+      // 添加分页控制
+      const paginationDiv = document.createElement('div');
+      paginationDiv.className = 'dept-pagination-container';
+      paginationDiv.innerHTML = `
+        <button class="dept-pagination-btn" id="prev-dept-btn" ${page <= 1 ? 'disabled' : ''}>
+          <i class="bi bi-chevron-left"></i> 上一页
+        </button>
+        <button class="dept-pagination-btn" id="next-dept-btn" ${page >= totalPages ? 'disabled' : ''}>
+          下一页 <i class="bi bi-chevron-right"></i>
+        </button>
+      `;
+      container.appendChild(paginationDiv);
+      
+      // 分页按钮事件
+      document.getElementById('prev-dept-btn')?.addEventListener('click', () => {
+        if (currentDeptPage > 1) {
+          loadDepartments(currentDeptPage - 1, searchTerm);
+        }
+      });
+      
+      document.getElementById('next-dept-btn')?.addEventListener('click', () => {
+        if (currentDeptPage < totalPages) {
+          loadDepartments(currentDeptPage + 1, searchTerm);
+        }
+      });
+      
+      // 添加查看科室团队的事件监听
+      document.querySelectorAll('.view-doctors-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const departmentName = this.getAttribute('data-dept');
+          showDepartmentDoctors(departmentName);
+        });
+      });
+    }
+    
+    // 显示科室医生
+    function showDepartmentDoctors(departmentName) {
+      // 隐藏搜索框
+      document.querySelector('.search-box').style.display = 'none';
+      
+      document.getElementById('departments-container').style.display = 'none';
+      document.getElementById('department-doctors').style.display = 'block';
+      document.getElementById('department-title').textContent = `${departmentName} - 医生团队`;
+      
+      const container = document.getElementById('department-doctors-container');
+      container.innerHTML = '';
+      
+      // 添加分页控制按钮
+      const paginationDiv = document.createElement('div');
+      paginationDiv.className = 'pagination-container';
+      paginationDiv.innerHTML = `
+        <button class="pagination-btn" id="prev-page-btn" disabled>
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="page-info" id="page-info">1/1</span>
+        <button class="pagination-btn" id="next-page-btn" disabled>
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      `;
+      container.appendChild(paginationDiv);
+      
+      let currentPage = 1;
+      const pageSize = 5;
+      let totalDoctors = 0;
+      
+      // 加载医生数据
+      function loadDoctors(page) {
+        fetch(`/home/about?department=${encodeURIComponent(departmentName)}&page=${page}&pageSize=${pageSize}`)
+          .then(response => response.json())
+          .then(data => {
+            container.innerHTML = '';
+            container.appendChild(paginationDiv);
+            
+            totalDoctors = data.total;
+            const totalPages = Math.ceil(totalDoctors / pageSize);
+            
+            // 更新分页信息
+            document.getElementById('page-info').textContent = `${page}/${totalPages}`;
+            document.getElementById('prev-page-btn').disabled = page <= 1;
+            document.getElementById('next-page-btn').disabled = page >= totalPages;
+            
+            if (data.doctors.length === 0) {
+              container.innerHTML = '<div class="col-12 text-center py-5"><h4>该科室暂无医生信息</h4></div>';
+              return;
+            }
+            
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'row';
+            
+            data.doctors.forEach(doctor => {
+              const colDiv = document.createElement('div');
+              colDiv.classList.add('col-md-3', 'doctor-card-container');
+
+              const doctorCard = document.createElement('div');
+              doctorCard.classList.add('doctor-card');
+
+              doctorCard.innerHTML = `
+                <img src="${doctor.img}" alt="${doctor.name}">
+                <div class="card-body">
+                  <h5>${doctor.name}</h5>
+
+                  <p>科室：${doctor.department}</p>
+                </div>
+                <div class="info">
+
+
+
+
+
+                </div>
+              `;
+
+              colDiv.appendChild(doctorCard);
+              rowDiv.appendChild(colDiv);
+            });
+            
+            container.insertBefore(rowDiv, paginationDiv);
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            container.innerHTML = '<div class="col-12 text-center py-5"><h4>加载医生信息失败</h4></div>';
+          });
+      }
+      
+      // 初始加载
+      loadDoctors(currentPage);
+      
+      // 分页按钮事件
+      document.getElementById('prev-page-btn').addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          loadDoctors(currentPage);
+        }
+      });
+      
+      document.getElementById('next-page-btn').addEventListener('click', () => {
+        const totalPages = Math.ceil(totalDoctors / pageSize);
+        if (currentPage < totalPages) {
+          currentPage++;
+          loadDoctors(currentPage);
+        }
+      });
+    }
+    
+    // 返回科室列表
+    document.getElementById('back-to-departments').addEventListener('click', function() {
+      document.getElementById('departments-container').style.display = 'block';
+      document.getElementById('department-doctors').style.display = 'none';
+      // 显示搜索框
+      document.querySelector('.search-box').style.display = 'block';
+    });
+    
+    // 搜索功能
+    document.getElementById('search-button').addEventListener('click', function() {
+      const searchTerm = document.getElementById('department-search').value;
+      loadDepartments(1, searchTerm);
+    });
+    
+    document.getElementById('department-search').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        const searchTerm = this.value;
+        loadDepartments(1, searchTerm);
+      }
+    });
+    
+    // 清空搜索框时返回初始状态
+    document.getElementById('department-search').addEventListener('input', function(e) {
+      if (this.value === '') {
+        loadDepartments(1);
+      }
+    });
+    
+    // 初始加载科室
+    document.addEventListener('DOMContentLoaded', function() {
+      loadDepartments(1);
+    });
+  </script>
+  <script>
+    window.addEventListener('scroll', function () {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('blur');
+      } else {
+        navbar.classList.remove('blur');
+      }
+    });
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const videoWrapper = document.querySelector('.video-wrapper');
+      const videoAndValuesSection = document.querySelector('.video-and-values-section');
+      
+      let pipActivated = false; // 标记是否已经激活画中画模式
+      let originalTransform = ''; // 保存原始transform值
+      
+      if (!videoWrapper || !videoAndValuesSection) return;
+      
+      // 节流函数，防止频繁触发滚动
+      function throttle(fn, delay) {
+        let lastCall = 0;
+        return function (...args) {
+          const now = new Date().getTime();
+          if (now - lastCall >= delay) {
+            lastCall = now;
+            return fn(...args);
+          }
+        };
+      }
+      
+      const checkScroll = () => {
+        const videoSectionRect = videoAndValuesSection.getBoundingClientRect();
+        
+        // 当视频部分完全离开视口时
+        if (videoSectionRect.bottom < 0) {
+          if (!pipActivated) {
+            // 第一次滚动出视频区域，激活画中画
+            pipActivated = true;
+            videoWrapper.classList.add('pip');
+          }
+        } else if (videoSectionRect.top >= 0 || videoSectionRect.bottom > window.innerHeight) {
+          // 当视频部分重新进入视口时，取消画中画
+          pipActivated = false;
+          videoWrapper.classList.remove('pip');
+        }
+      };
+      
+      window.addEventListener('scroll', throttle(checkScroll, 100));
+    });
+  </script>
+</body>
+</html>

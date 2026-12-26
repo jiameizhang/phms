@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:tiles="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>我的宠物管理</title>
+    <link type="text/css" rel="stylesheet" th:href="@{/css/page.css}"/>
+    <script type="text/javascript" th:src="@{/js/jquery/jquery-3.3.1.js}"></script>
+    <!-- mmGrid -->
+    <link rel="stylesheet" type="text/css" th:href="@{/plug/mmGrid/mmGrid.css}"/>
+    <script type="text/javascript" th:src="@{/plug/mmGrid/mmGrid.js}"></script>
+    <!-- mmGrid page -->
+    <link rel="stylesheet" type="text/css" th:href="@{/plug/mmGrid/mmPaginator.css}"/>
+    <script type="text/javascript" th:src="@{/plug/mmGrid/mmPaginator.js}"></script>
+    <!-- layer -->
+    <link type="text/css" rel="stylesheet" th:href="@{/plug/layui/css/layui.css}" media="all"/>
+    <script type="text/javascript" th:src="@{/plug/layui/layui.js}" charset="utf-8"></script>
+    <link type="text/css" rel="stylesheet" th:href="@{/js/layer/skin/layer.css}"/>
+    <script type="text/javascript" th:src="@{/js/layer/layer.js}"></script>
+    <style type="text/css">
+        .action-btn-group {
+            display: flex;
+            gap: 5px;
+        }
+        .action-btn-group .layui-btn {
+            padding: 0 8px;
+            font-size: 12px;
+        }
+        .pet-form {
+            padding: 20px;
+        }
+        .layui-form-label {
+            width: 100px;
+        }
+        .layui-input-block {
+            margin-left: 130px;
+        }
+    </style>
+</head>
+<body>
+<div lay-allowclose="true" style="margin-left:15px; width: 98%">
+    <div class="first_div" style="border:none;">
+        <table class="param_table" style="margin-left:10px;" >
+            <tr>
+                <td style="width:150px;">
+                    <span>名称：</span>
+                    <input type="text" id="name" name="name" class="input_0" />
+                </td>
+                <td style="">
+                <div class="layui-btn-group">
+                    <button class="layui-btn" onclick="search()">查询</button>
+                    <button class="layui-btn" onclick="showAddDialog()">增加</button>
+                </div>
+                </td>
+            </tr>
+        </table>
+        
+        <div style="margin:3px 10px 10px 10px;"></div>
+        <div id="exampleTableUser" style="margin-top:5px;"></div>
+        <div id="paginator11-1" align="right" style="margin-right:10px;"></div>
+    </div>
+</div>
+
+<!-- 添加/编辑弹窗的表单HTML -->
+<div id="petFormDialog" style="display: none; padding: 20px;">
+    <form class="layui-form" lay-filter="petForm">
+        <input type="hidden" name="id">
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">宠物名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="name" required lay-verify="required" placeholder="请输入宠物名称" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">宠物类型</label>
+            <div class="layui-input-block">
+                <select name="type" lay-verify="required">
+                    <option value="">请选择宠物类型</option>
+                    <option value="1">猫科</option>
+                    <option value="2">犬科</option>
+                    <option value="3">其他</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">体重(kg)</label>
+            <div class="layui-input-block">
+                <input type="number" name="weight" step="0.1" placeholder="请输入体重" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">身高(cm)</label>
+            <div class="layui-input-block">
+                <input type="number" name="height" step="0.1" placeholder="请输入身高" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <label class="layui-form-label">出生日期</label>
+            <div class="layui-input-block">
+                <input type="text" name="birthday" id="birthday" placeholder="请选择出生日期" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button class="layui-btn" lay-submit lay-filter="formSubmit">提交</button>
+                <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script type="text/javascript">
+    var layer = null;
+    var form = null;
+    var laydate = null;
+    
+    layui.use(['layer', 'form', 'laydate'], function(){
+        layer = layui.layer;
+        form = layui.form;
+        laydate = layui.laydate;
+        
+        // 初始化日期选择器
+        laydate.render({
+            elem: '#birthday',
+            trigger: 'click'
+            ,type: 'datetime'
+        });
+        
+        // 表单提交
+        form.on('submit(formSubmit)', function(data){
+            var url = data.field.id ? '/user/pet/doEdit' : '/user/pet/doAdd';
+            
+            if(data.field.id) {
+                // 编辑时添加创建时间
+                data.field.createTime = new Date().toISOString();
+            }
+            
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: data.field,
+                success: function(res){
+                    if(res == 'SUCCESS'){
+                        layer.msg('操作成功', {icon: 1});
+                        layer.closeAll();
+                        search();
+                    } else {
+                        layer.msg('操作失败: '+res, {icon: 2});
+                    }
+                },
+                error: function(){
+                    layer.msg('请求失败', {icon: 2});
+                }
+            });
+            return false;
+        });
+    });
+
+    $(function(){	
+        //表格
+        $('#exampleTableUser').mmGrid({
+            root:'rows',
+            url:"/user/pet/getAllByLimit",
+            width: 'auto',
+            height: 'auto',
+            fullWidthRows: true,
+            showBackboard: false,
+            indexCol: true,
+            params:function(){
+                var param = new Object();
+                param.name = $.trim($("#name").val());
+                return param;
+            },
+            cols: [
+                {title: 'ID', name: 'id', width:60, hidden:true},
+                {title: '名称', name: 'name', width:20},
+                {title: '体重(Kg)', name: 'weight', width:10},
+                {title: '身高(cm)', name: 'height', width:10},
+                {title: '出生时间', name: 'birthday', width:30},
+                {title: '类型', name: 'type', width:20, renderer:function(val){
+                    var types = {'1':'猫科', '2':'犬科', '3':'其他'};
+                    return types[val] || '未知';
+                }},
+                {title: '操作', name: 'id', width:120, renderer:function(val, item){
+                    return '<div class="action-btn-group">' +
+                        '<button class="layui-btn layui-btn-xs" onclick="showEditDialog(\''+item.id+'\')">编辑</button>' +
+                        '<button class="layui-btn layui-btn-danger layui-btn-xs" onclick="deletePet(\''+item.id+'\')">删除</button>' +
+                        '<button class="layui-btn layui-btn-warm layui-btn-xs" onclick="viewMedicalRecords(\''+item.id+'\')">就诊记录</button>' +
+                        '</div>';
+                }}
+            ],
+            plugins : [
+                $('#paginator11-1').mmPaginator({
+                    totalCountName: 'total',
+                    page: 1,
+                    pageParamName: 'page',
+                    limitParamName: 'limit',
+                    limitList: [10, 20, 30, 50]
+                })
+            ]
+        });
+    });
+
+    // 查询
+    function search(){
+        $('#exampleTableUser').mmGrid().load({"page":1});
+    }
+
+    // 显示添加对话框
+    function showAddDialog(){
+        form.val('petForm', {
+            "id": "",
+            "name": "",
+            "type": "",
+            "weight": "",
+            "height": "",
+            "birthday": ""
+        });
+        
+        layer.open({
+            type: 1,
+            title: '添加宠物',
+            area: ['500px', '450px'],
+            content: $('#petFormDialog'),
+            success: function(){
+                form.render();
+            }
+        });
+    }
+
+    // 显示编辑对话框
+    function showEditDialog(id){
+        $.get('/user/pet/getById?id='+id, function(res){
+            if(res){
+                form.val('petForm', {
+                    "id": res.id,
+                    "name": res.name,
+                    "type": res.type,
+                    "weight": res.weight,
+                    "height": res.height,
+                    "birthday": res.birthday
+                });
+                
+                layer.open({
+                    type: 1,
+                    title: '编辑宠物信息',
+                    area: ['500px', '450px'],
+                    content: $('#petFormDialog'),
+                    success: function(){
+                        form.render();
+                    }
+                });
+            } else {
+                layer.msg('获取宠物信息失败', {icon: 2});
+            }
+        });
+    }
+
+    // 查看就诊记录
+    function viewMedicalRecords(petId){
+        layer.open({
+            type: 2,
+            title: '就诊记录',
+            area: ['90%', '80%'],
+            content: '/user/diagnosis/diagnosisList?petId='+petId
+        });
+    }
+
+    // 删除宠物
+    function deletePet(id){
+        layer.confirm('确定要删除这只宠物吗？', {icon: 3, title:'提示'}, function(index){
+            $.ajax({
+                type: "POST",
+                url: "/user/pet/del",
+                data: {id: id},
+                success: function(data){
+                    if(data == "SUCCESS"){
+                        layer.msg('删除成功', {icon: 1});
+                        search();
+                    }else{
+                        layer.msg('删除失败', {icon: 2});
+                    }
+                },
+                error: function(){
+                    layer.msg('请求失败，请稍后重试', {icon: 2});
+                }
+            });
+            layer.close(index);
+        });
+    }
+</script>
+</body>
+</html>

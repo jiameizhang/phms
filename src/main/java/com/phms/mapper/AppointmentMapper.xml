@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.phms.mapper.AppointmentMapper">
+    <resultMap id="BaseResultMap" type="com.phms.pojo.Appointment">
+
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="pet_id" jdbcType="BIGINT" property="petId"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="doctor_id" jdbcType="BIGINT" property="doctorId"/>
+        <result column="app_time" jdbcType="TIMESTAMP" property="appTime"/>
+        <result column="info" jdbcType="VARCHAR" property="info"/>
+        <result column="phone" jdbcType="VARCHAR" property="phone"/>
+        <result column="address" jdbcType="VARCHAR" property="address"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+    </resultMap>
+    <sql id="Example_Where_Clause">
+
+        <where>
+            <foreach collection="oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="("
+                                             separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+    <sql id="Update_By_Example_Where_Clause">
+
+        <where>
+            <foreach collection="example.oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="("
+                                             separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+    <sql id="Base_Column_List">
+
+        id
+        , pet_id, user_id, doctor_id, app_time, info, create_time, status, phone, address,rating,comment,appointment_no
+    </sql>
+    <select id="selectByExample" parameterType="com.phms.pojo.AppointmentExample" resultMap="BaseResultMap">
+
+        select
+        <if test="distinct">
+            distinct
+        </if>
+        <include refid="Base_Column_List"/>
+        from appointment
+        <if test="_parameter != null">
+            <include refid="Example_Where_Clause"/>
+        </if>
+        <if test="orderByClause != null">
+            order by ${orderByClause}
+        </if>
+    </select>
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from appointment
+        where id = #{id,jdbcType=BIGINT}
+    </select>
+    <select id="getByAppointmentNo" parameterType="java.lang.String" resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from appointment
+        where appointment_no = #{appointmentNo}
+    </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+
+        delete
+        from appointment
+        where id = #{id,jdbcType=BIGINT}
+    </delete>
+    <delete id="deleteByExample" parameterType="com.phms.pojo.AppointmentExample">
+
+        delete from appointment
+        <if test="_parameter != null">
+            <include refid="Example_Where_Clause"/>
+        </if>
+    </delete>
+    <insert id="insert" parameterType="com.phms.pojo.Appointment" useGeneratedKeys="true" keyProperty="id">
+        insert into appointment (pet_id, user_id, doctor_id, app_time, info,
+                                 create_time, status, phone, address, appointment_no)
+        values (#{petId,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT},
+                #{doctorId,jdbcType=BIGINT}, #{appTime,jdbcType=TIMESTAMP}, #{info,jdbcType=VARCHAR},
+                #{createTime,jdbcType=TIMESTAMP}, #{status,jdbcType=INTEGER},
+                #{phone,jdbcType=VARCHAR}, #{address,jdbcType=VARCHAR}, #{appointmentNo,jdbcType=VARCHAR})
+    </insert>
+    <insert id="insertSelective" parameterType="com.phms.pojo.Appointment">
+
+        insert into appointment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="petId != null">
+                pet_id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="phone != null">
+                phone,
+            </if>
+            <if test="address != null">
+                address,
+            </if>
+            <if test="doctorId != null">
+                doctor_id,
+            </if>
+            <if test="appTime != null">
+                app_time,
+            </if>
+            <if test="info != null">
+                info,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id,jdbcType=BIGINT},
+            </if>
+            <if test="petId != null">
+                #{petId,jdbcType=BIGINT},
+            </if>
+            <if test="userId != null">
+                #{userId,jdbcType=BIGINT},
+            </if>
+            <if test="doctorId != null">
+                #{doctorId,jdbcType=BIGINT},
+            </if>
+            <if test="appTime != null">
+                #{appTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="info != null">
+                #{info,jdbcType=VARCHAR},
+            </if>
+            <if test="phone != null">
+                #{phone,jdbcType=VARCHAR},
+            </if>
+            <if test="address != null">
+                #{address,jdbcType=VARCHAR},
+            </if>
+            <if test="createTime != null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=INTEGER},
+            </if>
+        </trim>
+    </insert>
+    <select id="countByExample" parameterType="com.phms.pojo.AppointmentExample" resultType="java.lang.Long">
+
+        select count(*) from appointment
+        <if test="_parameter != null">
+            <include refid="Example_Where_Clause"/>
+        </if>
+    </select>
+    <update id="updateByExampleSelective" parameterType="map">
+
+        update appointment
+        <set>
+            <if test="record.id != null">
+                id = #{record.id,jdbcType=BIGINT},
+            </if>
+            <if test="record.petId != null">
+                pet_id = #{record.petId,jdbcType=BIGINT},
+            </if>
+            <if test="record.userId != null">
+                user_id = #{record.userId,jdbcType=BIGINT},
+            </if>
+            <if test="record.doctorId != null">
+                doctor_id = #{record.doctorId,jdbcType=BIGINT},
+            </if>
+            <if test="record.appTime != null">
+                app_time = #{record.appTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="record.info != null">
+                info = #{record.info,jdbcType=VARCHAR},
+            </if>
+            <if test="record.createTime != null">
+                create_time = #{record.createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="record.status != null">
+                status = #{record.status,jdbcType=INTEGER},
+            </if>
+        </set>
+        <if test="_parameter != null">
+            <include refid="Update_By_Example_Where_Clause"/>
+        </if>
+    </update>
+    <update id="updateByExample" parameterType="map">
+
+        update appointment
+        set id = #{record.id,jdbcType=BIGINT},
+        pet_id = #{record.petId,jdbcType=BIGINT},
+        user_id = #{record.userId,jdbcType=BIGINT},
+        doctor_id = #{record.doctorId,jdbcType=BIGINT},
+        app_time = #{record.appTime,jdbcType=TIMESTAMP},
+        info = #{record.info,jdbcType=VARCHAR},
+        info = #{record.phone,jdbcType=VARCHAR},
+        info = #{record.address,jdbcType=VARCHAR},
+        create_time = #{record.createTime,jdbcType=TIMESTAMP},
+        status = #{record.status,jdbcType=INTEGER}
+        <if test="_parameter != null">
+            <include refid="Update_By_Example_Where_Clause"/>
+        </if>
+    </update>
+    <update id="updateByPrimaryKeySelective" parameterType="com.phms.pojo.Appointment">
+
+        update appointment
+        <set>
+            <if test="petId != null">
+                pet_id = #{petId,jdbcType=BIGINT},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId,jdbcType=BIGINT},
+            </if>
+            <if test="doctorId != null">
+                doctor_id = #{doctorId,jdbcType=BIGINT},
+            </if>
+            <if test="appTime != null">
+                app_time = #{appTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="info != null">
+                info = #{info,jdbcType=VARCHAR},
+            </if>
+            <if test="phone != null">
+                phone = #{phone,jdbcType=VARCHAR},
+            </if>
+            <if test="address != null">
+                address = #{address,jdbcType=VARCHAR},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=INTEGER},
+            </if>
+            <if test="rating != null">
+                rating = #{rating},
+            </if>
+            <if test="comment != null">
+                comment = #{comment},
+            </if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.phms.pojo.Appointment">
+
+        update appointment
+        set pet_id      = #{petId,jdbcType=BIGINT},
+            user_id     = #{userId,jdbcType=BIGINT},
+            doctor_id   = #{doctorId,jdbcType=BIGINT},
+            app_time    = #{appTime,jdbcType=TIMESTAMP},
+            info        = #{info,jdbcType=VARCHAR},
+            phone       = #{phone,jdbcType=VARCHAR},
+            address     = #{address,jdbcType=VARCHAR},
+            create_time = #{createTime,jdbcType=TIMESTAMP},
+            status      = #{status,jdbcType=INTEGER}
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+
+    <select id="getAllByLimit"
+            parameterType="com.phms.pojo.Appointment"
+            resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM `appointment`
+        <where>
+            <if test="userId!=null">
+                AND user_id = #{userId}
+            </if>
+            <if test="doctorId!=null">
+                AND (doctor_id = #{doctorId}
+                OR doctor_id IS NULL)
+            </if>
+            <if test="info!=null and info !=''">
+                AND info like concat('%',#{info},'%')
+            </if>
+        </where>
+        ORDER BY app_time DESC
+        <if test="limit!=null">
+            limit #{page}, #{limit}
+        </if>
+    </select>
+
+    <select id="countAllByLimit"
+            parameterType="com.phms.pojo.Appointment"
+            resultType="int">
+        SELECT count(id)
+        FROM `appointment`
+        <where>
+            <if test="userId!=null">
+                AND user_id = #{userId}
+            </if>
+            <if test="doctorId!=null">
+                AND (doctor_id = #{doctorId}
+                OR doctor_id IS NULL)
+            </if>
+            <if test="info!=null and info !=''">
+                AND info like concat('%',#{info},'%')
+            </if>
+        </where>
+    </select>
+
+    <select id="getFreeTimeById" resultType="map">
+        SELECT df, c
+        FROM (SELECT date_format(date_add(#{s}, INTERVAL + t.help_topic_id HOUR ), '%y-%m-%d %H') AS 'df'
+              FROM mysql.help_topic t
+              WHERE t.help_topic_id &lt;= 23) as dts
+                 LEFT JOIN (SELECT DATE_FORMAT(a.app_time, '%y-%m-%d %H') dfc, count(0) c
+                            FROM appointment a
+                            WHERE a.status &gt; 1
+                              and doctor_id = #{id}
+                            GROUP BY dfc) as ps
+                           ON ps.dfc = dts.df
+        ORDER BY dts.df
+    </select>
+
+    <select id="getDetailById" resultType="com.phms.pojo.Appointment">
+        SELECT
+        a.*,
+        p.name as petName,
+        u.name as doctorName,
+        u.department as departmentName  <!-- 直接使用user表的department字段 -->
+        FROM appointment a
+        LEFT JOIN pet p ON a.pet_id = p.id
+        LEFT JOIN user u ON a.doctor_id = u.id
+        WHERE a.id = #{id}
+    </select>
+    <!-- 修改getDetailListByLimit查询，使用user.department而不是department_id -->
+    <select id="getDetailListByLimit" parameterType="com.phms.pojo.Appointment" resultMap="BaseResultMap">
+        SELECT
+        a.*,
+        p.name as petName,
+        u.name as doctorName,
+        u.department as departmentName
+        FROM appointment a
+        LEFT JOIN pet p ON a.pet_id = p.id
+        LEFT JOIN user u ON a.doctor_id = u.id
+        <where>
+            <if test="userId!=null">
+                AND a.user_id = #{userId}
+            </if>
+            <if test="status!=null">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.app_time DESC
+        <if test="limit!=null">
+            limit #{page}, #{limit}
+        </if>
+    </select>
+
+    <select id="countDetailListByLimit" parameterType="com.phms.pojo.Appointment" resultType="int">
+        SELECT count(a.id)
+        FROM appointment a
+        LEFT JOIN pet p ON a.pet_id = p.id
+        LEFT JOIN user u ON a.doctor_id = u.id
+        <where>
+            <if test="userId!=null">
+                AND a.user_id = #{userId}
+            </if>
+            <if test="status!=null">
+                AND a.status = #{status}
+            </if>
+        </where>
+    </select>
+    <select id="getByDoctorAndTime" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM appointment
+        WHERE doctor_id = #{doctorId}
+        AND DATE_FORMAT(app_time, '%Y-%m-%d %H:%i') = DATE_FORMAT(#{appTime}, '%Y-%m-%d %H:%i')
+        AND status IN (1, 2) <!-- Only consider pending and confirmed appointments -->
+    </select>
+
+    <select id="getBookedTimeSlots" resultType="map">
+        SELECT
+        DATE_FORMAT(app_time, '%H:%i') as time
+        FROM appointment
+        WHERE doctor_id = #{doctorId}
+        AND DATE(app_time) = #{date}
+        AND status IN (1, 2) <!-- Only consider pending and confirmed appointments -->
+        ORDER BY app_time
+    </select>
+    <!-- 分页查询预约 -->
+    <!-- 分页查询预约 -->
+    <select id="selectByPage" parameterType="map" resultMap="BaseResultMap">
+        SELECT
+        a.*,
+        p.name as petName,
+        u.name as doctorName,
+        u.department as departmentName
+        FROM appointment a
+        LEFT JOIN pet p ON a.pet_id = p.id
+        LEFT JOIN user u ON a.doctor_id = u.id
+        <where>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计预约数量 -->
+    <select id="countByCondition" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM appointment a
+        <where>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="getAppointmentsByPage" resultMap="BaseResultMap">
+        select * from( SELECT
+        a.*, #{params.roleId} as roleId,
+        p.name as petName,
+        u.name as doctorName,
+        u.department as departmentName
+        FROM appointment a
+        LEFT JOIN pet p ON a.pet_id = p.id
+        LEFT JOIN user u ON a.doctor_id = u.id
+        <where>1=1
+            <if test="params.status != null">
+                AND a.status = #{params.status}
+            </if>
+            <if test="params.userId != null">
+                AND a.user_id = #{params.userId}
+            </if>
+            <if test="params.doctorId != null">
+                AND a.doctor_id = #{params.doctorId}
+            </if>
+        </where>
+        )x where 1=1
+        <if test="params.roleId == 3">
+            AND x.user_id in(select user_id from user_role where role_id=2)
+        </if>
+        ORDER BY x.create_time DESC
+        LIMIT #{params.offset}, #{params.limit}
+    </select>
+
+    <select id="countAppointments" resultType="int">
+        select count(*) from( SELECT *
+        FROM appointment a
+        <where>1=1
+            <if test="params.status != null">
+                AND a.status = #{params.status}
+            </if>
+            <if test="params.userId != null">
+                AND a.user_id = #{params.userId}
+            </if>
+            <if test="params.doctorId != null">
+                AND a.doctor_id = #{params.doctorId}
+            </if>
+        </where>
+        )x where 1=1
+        <if test="params.roleId == 3">
+            AND x.user_id in(select user_id from user_role where role_id=2)
+        </if>
+    </select>
+
+    <!-- 确保查询包含所有必要关联 -->
+    <select id="getDoctorAppointments" resultMap="BaseResultMap">
+        SELECT
+        a.*,
+        p.name AS petName,
+        u.name AS userName,
+        u.phone AS phone,
+        d.department AS departmentName
+        FROM appointment a
+        INNER JOIN user u ON a.user_id = u.id
+        INNER JOIN user_role ur ON u.id = ur.user_id AND ur.role_id = 2 <!-- 强制患者角色 -->
+        LEFT JOIN pet p ON a.pet_id = p.id
+        LEFT JOIN user d ON a.doctor_id = d.id
+        WHERE a.doctor_id = #{doctorId}
+        <if test="appointmentNo != null and appointmentNo != ''">
+            AND a.appointment_no LIKE CONCAT('%', #{appointmentNo}, '%')
+        </if>
+        <if test="phone != null and phone != ''">
+            AND u.phone LIKE CONCAT('%', #{phone}, '%')
+        </if>
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
+        ORDER BY a.app_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countDoctorAppointments" resultType="int">
+        SELECT COUNT(*)
+        FROM appointment a
+        INNER JOIN user u ON a.user_id = u.id
+        INNER JOIN user_role ur ON u.id = ur.user_id AND ur.role_id = 2
+        WHERE a.doctor_id = #{doctorId}
+        <if test="appointmentNo != null and appointmentNo != ''">
+            AND a.appointment_no LIKE CONCAT('%', #{appointmentNo}, '%')
+        </if>
+        <if test="phone != null and phone != ''">
+            AND u.phone LIKE CONCAT('%', #{phone}, '%')
+        </if>
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
+    </select>
+</mapper>

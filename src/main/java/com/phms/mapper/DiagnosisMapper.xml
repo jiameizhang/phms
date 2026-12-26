@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.phms.mapper.DiagnosisMapper">
+    <resultMap id="BaseResultMap" type="com.phms.pojo.Diagnosis">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="pet_id" property="petId" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="doctor_id" property="doctorId" jdbcType="BIGINT"/>
+        <result column="diagnosis" property="diagnosis" jdbcType="LONGVARCHAR"/>
+        <result column="treatment" property="treatment" jdbcType="LONGVARCHAR"/>
+        <result column="prescription" property="prescription" jdbcType="LONGVARCHAR"/>
+        <result column="appointment_no" property="appointmentNo" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="type" property="type" jdbcType="INTEGER"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, pet_id, user_id, doctor_id, diagnosis, treatment, prescription, 
+        appointment_no, phone, type, status, create_time
+    </sql>
+
+    <select id="getAllByLimit" resultMap="BaseResultMap">
+        SELECT 
+            d.id, 
+            d.pet_id, 
+            d.user_id, 
+            d.doctor_id, 
+            d.diagnosis,
+            d.treatment,
+            d.prescription,
+            d.appointment_no,
+            d.phone,
+            d.type, 
+            d.status, 
+            d.create_time,
+            p.name as name,
+            u.name as userName,
+            du.name as doctorName
+        FROM diagnosis d
+        LEFT JOIN pet p ON d.pet_id = p.id
+        LEFT JOIN user u ON d.user_id = u.id
+        LEFT JOIN user du ON d.doctor_id = du.id
+        <where>
+            <if test="doctorId != null">
+                AND (d.doctor_id = #{doctorId} OR d.doctor_id IS NULL)
+            </if>
+            <if test="userId != null">
+                AND d.user_id = #{userId}
+            </if>
+            <if test="petId != null">
+                AND d.pet_id = #{petId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND u.name LIKE CONCAT('%', #{userName}, '%')
+            </if>
+        </where>
+        ORDER BY d.create_time DESC
+        <if test="page != null and limit != null">
+            LIMIT #{page}, #{limit}
+        </if>
+    </select>
+
+    <select id="countAllByLimit" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM diagnosis d
+        LEFT JOIN pet p ON d.pet_id = p.id
+        LEFT JOIN user u ON d.user_id = u.id
+        <where>
+            <if test="doctorId != null">
+                AND (d.doctor_id = #{doctorId} OR d.doctor_id IS NULL)
+            </if>
+            <if test="userId != null">
+                AND d.user_id = #{userId}
+            </if>
+            <if test="petId != null">
+                AND d.pet_id = #{petId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND u.name LIKE CONCAT('%', #{userName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="getAllByLimitDoctor" resultMap="BaseResultMap">
+        select * from (SELECT
+        d.id,
+        d.pet_id,
+        d.user_id,
+        d.doctor_id,
+        d.diagnosis,
+        d.treatment,
+        d.prescription,
+        d.appointment_no,
+        d.phone,
+        d.type,
+        d.status,
+        d.create_time,
+        p.name as name,
+        u.name as userName,
+        du.name as doctorName
+        FROM diagnosis d
+        LEFT JOIN pet p ON d.pet_id = p.id
+        LEFT JOIN user u ON d.user_id = u.id
+        LEFT JOIN user du ON d.doctor_id = du.id
+        <where>
+            <if test="doctorId != null">
+                AND (d.doctor_id = #{doctorId} OR d.doctor_id IS NULL)
+            </if>
+            <if test="userId != null">
+                AND d.user_id = #{userId}
+            </if>
+            <if test="petId != null">
+                AND d.pet_id = #{petId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND u.name LIKE CONCAT('%', #{userName}, '%')
+            </if>
+        </where>)x where x.user_id in(select user_id from user_role  where role_id=2)
+        ORDER BY d.create_time DESC
+        <if test="page != null and limit != null">
+            LIMIT #{page}, #{limit}
+        </if>
+    </select>
+
+    <select id="countAllByLimitDoctor" resultType="java.lang.Integer">
+        SELECT COUNT(1) from (select d.* from diagnosis d
+        LEFT JOIN pet p ON d.pet_id = p.id
+        LEFT JOIN user u ON d.user_id = u.id
+        <where>
+            <if test="doctorId != null">
+                AND (d.doctor_id = #{doctorId} OR d.doctor_id IS NULL)
+            </if>
+            <if test="userId != null">
+                AND d.user_id = #{userId}
+            </if>
+            <if test="petId != null">
+                AND d.pet_id = #{petId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND u.name LIKE CONCAT('%', #{userName}, '%')
+            </if>
+        </where>)x where  x.user_id in(select user_id from user_role  where role_id=2)
+
+    </select>
+
+    <!-- 其他基本的CRUD操作 -->
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        select 
+        <include refid="Base_Column_List"/>
+        from diagnosis
+        where id = #{id,jdbcType=BIGINT}
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from diagnosis
+        where id = #{id,jdbcType=BIGINT}
+    </delete>
+
+    <insert id="insert" parameterType="com.phms.pojo.Diagnosis">
+        insert into diagnosis (id, pet_id, user_id, 
+            doctor_id, diagnosis, treatment, 
+            prescription, appointment_no, phone, 
+            type, status, create_time)
+        values (#{id,jdbcType=BIGINT}, #{petId,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, 
+            #{doctorId,jdbcType=BIGINT}, #{diagnosis,jdbcType=LONGVARCHAR}, #{treatment,jdbcType=LONGVARCHAR}, 
+            #{prescription,jdbcType=LONGVARCHAR}, #{appointmentNo,jdbcType=VARCHAR}, #{phone,jdbcType=VARCHAR}, 
+            #{type,jdbcType=INTEGER}, #{status,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP})
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.phms.pojo.Diagnosis">
+        update diagnosis
+        <set>
+            <if test="petId != null">
+                pet_id = #{petId,jdbcType=BIGINT},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId,jdbcType=BIGINT},
+            </if>
+            <if test="doctorId != null">
+                doctor_id = #{doctorId,jdbcType=BIGINT},
+            </if>
+            <if test="diagnosis != null">
+                diagnosis = #{diagnosis,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="treatment != null">
+                treatment = #{treatment,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="prescription != null">
+                prescription = #{prescription,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="appointmentNo != null">
+                appointment_no = #{appointmentNo,jdbcType=VARCHAR},
+            </if>
+            <if test="phone != null">
+                phone = #{phone,jdbcType=VARCHAR},
+            </if>
+            <if test="type != null">
+                type = #{type,jdbcType=INTEGER},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=INTEGER},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime,jdbcType=TIMESTAMP},
+            </if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+</mapper>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>服务项目 - 宠物医院</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <style>
+    /* ===== 导航栏基础样式 ===== */
+    .navbar {
+      background-color: rgb(48, 171, 153);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 10px 20px;
+    }
+
+    .navbar.blur {
+      background: rgba(61, 143, 138, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* 导航栏链接动画效果 */
+    .navbar-nav .nav-item {
+      position: relative;
+      margin: 0 12px;
+    }
+
+    .navbar-nav .nav-link {
+      position: relative;
+      display: inline-block;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 10px 12px;
+      background: transparent;
+      transition: color 0.3s ease;
+      overflow: hidden;
+    }
+
+    /* 内部的中文和英文切换效果 */
+    .navbar-nav .nav-link span {
+      display: block;
+      transition: opacity 0.4s ease;
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
+      height: 20px;
+    }
+
+    /* 中文显示，英文隐藏 */
+    .navbar-nav .nav-link span.zh {
+      opacity: 1;
+    }
+
+    .navbar-nav .nav-link span.en {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    /* 悬停时中文消失，英文显示 */
+    .navbar-nav .nav-link:hover span.zh {
+      opacity: 0;
+    }
+
+    .navbar-nav .nav-link:hover span.en {
+      opacity: 1;
+    }
+
+    /* 下方液体横线效果 */
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(to right, rgb(5, 216, 210), rgb(128, 255, 255), rgb(5, 216, 210));
+      transition: width 0.4s ease, left 0.4s ease;
+      border-radius: 1px;
+    }
+
+    .navbar-nav .nav-link:hover::after {
+      width: 100%;
+      left: 0;
+    }
+
+    body {
+      margin-top: 60px;
+      background-color: #f5f5f5;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    /* ===== 服务标题样式 ===== */
+    .section-title {
+      text-align: center;
+      font-size: 36px;
+      font-weight: bold;
+      color: #444;
+      margin-top: 80px;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 4px;
+      background: linear-gradient(to right, #30aba2, #05d8d2, #30aba2);
+      border-radius: 2px;
+    }
+
+    /* ===== 服务卡片样式 ===== */
+    .service-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      padding: 30px;
+      text-align: center;
+
+      opacity: 0;  /* 初始隐藏，等待动画 */
+      transform: translateY(20px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .service-card.show {
+      animation-name: fadeInUp;
+      animation-fill-mode: forwards;
+      animation-duration: 0.6s;
+      animation-timing-function: ease-out;
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .service-card h4 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: #30aba2;
+    }
+
+    .service-card p {
+      color: #666;
+      font-size: 15px;
+    }
+
+    .service-icon {
+      font-size: 48px;
+      color: #05d8d2;
+      margin-bottom: 15px;
+      transition: transform 0.3s ease;
+    }
+
+    .service-card:hover .service-icon {
+      transform: scale(1.2);
+    }
+
+    /* 容器间距 */
+    .services-container {
+      padding-bottom: 80px;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar fixed-top navbar-expand-lg navbar-dark blur">
+    <div class="container">
+      <a class="navbar-brand" href="#">宠物医院</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="/"><span class="zh">首页</span><span class="en">Home</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="/about"><span class="zh">关于我们</span><span class="en">About</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="/service"><span class="zh">服务项目</span><span class="en">Services</span></a></li>
+		  <li class="nav-item">
+		    <a class="nav-link" href="/index">
+		      <span class="zh">登录</span>
+		      <span class="en">Login</span>
+		    </a>
+		  </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container services-container">
+    <h2 class="section-title">我们的服务</h2>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-icon"><i class="bi bi-calendar-check"></i></div>
+          <h4>预约挂号</h4>
+          <p>方便快捷的在线预约系统，节省您的排队时间。</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-icon"><i class="bi bi-bandaid"></i></div>
+          <h4>诊断与治疗</h4>
+          <p>专业医生团队为您的宠物提供精准的诊断与治疗方案。</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-icon"><i class="bi bi-capsule-pill"></i></div>
+          <h4>疫苗接种</h4>
+          <p>定期疫苗接种，保护宠物健康，防止疾病传播。</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-icon"><i class="bi bi-scissors"></i></div>
+          <h4>美容护理</h4>
+          <p>专业美容团队为宠物提供洗澡、美容、修剪等服务。</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-icon"><i class="bi bi-heart-pulse"></i></div>
+          <h4>健康检查</h4>
+          <p>全面的健康体检，及时发现潜在疾病，保障宠物健康。</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-icon"><i class="bi bi-truck"></i></div>
+          <h4>上门服务</h4>
+          <p>提供上门诊疗和护理，方便行动不便的宠物和主人。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 页面加载后依次给服务卡片添加动画class
+    window.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('.service-card');
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add('show');
+        }, index * 300);
+      });
+    });
+
+    // 导航栏滚动时增加模糊背景效果
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('.navbar');
+      if (window.scrollY > 20) {
+        nav.classList.add('blur');
+      } else {
+        nav.classList.remove('blur');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:tiles="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <title>用户注册</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+  <script type="text/javascript" th:src="@{/js/jquery/jquery-3.3.1.js}" src="js/jquery/jquery-3.3.1.js"></script>
+  <link type="text/css" rel="stylesheet" th:href="@{/plug/layui/css/layui.css}" href="plug/layui/css/layui.css" />
+  <script type="text/javascript" th:src="@{/plug/layui/layui.js}" src="plug/layui/layui.js"></script>
+
+  <style>
+	.back-home {
+	  position: absolute;
+	  top: 20px;
+	  right: 20px;
+	  font-size: 14px;
+	  color: #fff;
+	  text-decoration: none;
+	  font-weight: 500;
+	  transition: color 0.3s ease;
+	}
+
+	.back-home:hover {
+	  color: rgb(82, 165, 152); /* 鼠标悬停时颜色变化 */
+	}
+    /* Reset & base */
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: url('imgs/bg.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    .overlay {
+      background: rgba(0, 0, 0, 0.5);
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      display: none;
+    }
+
+    /* 容器 */
+    .register-wrapper {
+      position: relative;
+      z-index: 2;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* 玻璃卡片 */
+    .register-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 40px 35px 80px 35px; /* 底部多留点空间给返回登录按钮 */
+      width: 360px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      animation: fadeIn 0.6s ease-in-out;
+      position: relative;
+    }
+
+    .register-box h2 {
+      text-align: center;
+      margin-bottom: 28px;
+      font-weight: 300;
+      font-size: 28px;
+      color: #fff;
+      user-select: none;
+    }
+
+    /* 输入项容器 */
+    .input-wrapper {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 22px;
+      color: #a0a0a0;
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 15px 12px 42px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: background 0.3s ease;
+    }
+
+    input::placeholder {
+      color: #ddd;
+      font-weight: 300;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      background: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 6px rgba(0, 200, 255, 0.5);
+    }
+
+    /* 按钮样式 */
+    .btn-submit {
+      width: 100%;
+      padding: 14px 0;
+      font-size: 17px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #00c9ff, #92fe9d);
+      color: #222;
+      transition: background 0.3s ease, opacity 0.3s ease;
+      user-select: none;
+    }
+
+    .btn-submit:disabled {
+      background: #708090;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    /* 返回登录按钮 */
+    .btn-back-login {
+      position: absolute;
+      bottom: 20px;
+      right: 35px;
+      background: linear-gradient(135deg, #00a0ff, #6bde9d);
+      color: #222;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      user-select: none;
+      transition: background 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 160, 255, 0.4);
+    }
+
+    .btn-back-login:hover {
+      background: linear-gradient(135deg, #00c9ff, #92fe9d);
+    }
+
+    /* 清除浮动 */
+    .clear {
+      clear: both;
+    }
+
+    /* 动画 */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+</head>
+<body onkeydown="key_down(event.keyCode);">
+
+  <div class="overlay"></div>
+
+  <div class="register-wrapper">
+    <div class="register-box">
+		<a href="/" class="back-home">返回首页</a>
+      <h2>用户注册</h2>
+      <form class="layui-form" onsubmit="return false;">
+        <div class="input-wrapper">
+          <i class="layui-icon layui-icon-username"></i>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="姓名（必填）"
+            autocomplete="off"
+            required
+          />
+          <div class="clear"></div>
+        </div>
+        <div class="input-wrapper">
+          <i class="layui-icon layui-icon-password"></i>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="密码（必填）"
+            autocomplete="off"
+            required
+          />
+          <div class="clear"></div>
+        </div>
+        <div class="input-wrapper">
+          <i class="layui-icon layui-icon-cellphone"></i>
+          <input
+            type="text"
+            id="phone"
+            name="phone"
+            placeholder="手机号（必填）"
+            autocomplete="off"
+            lay-verify="phone"
+            required
+          />
+          <div class="clear"></div>
+        </div>
+        <div class="input-wrapper">
+          <i class="layui-icon layui-icon-notice"></i>
+          <input
+            type="text"
+            id="address"
+            name="address"
+            placeholder="地址（必填）"
+            autocomplete="off"
+            required
+          />
+          <div class="clear"></div>
+        </div>
+        <input
+          type="button"
+          id="submitBtn"
+          class="btn-submit"
+          value="提交注册信息"
+          onclick="tijiao()"
+        />
+      </form>
+      <button class="btn-back-login" onclick="location.href='/index'">
+        返回登录
+      </button>
+    </div>
+  </div>
+
+<script>
+  function key_down(num) {
+    if (num === 13) {
+      tijiao();
+    }
+  }
+
+  layui.use(['form'], function () {
+    var form = layui.form;
+    // 自定义验证规则
+    form.verify({
+      phone: [/^1[3|4|5|7|8]\d{9}$/, '手机号必须是11位数字'],
+      email: [
+        /^[a-z0-9._%-]+@([a-z0-9-]+\.)+[a-z]{2,4}$|^1[3|4|5|7|8]\d{9}$/,
+        '邮箱格式不对',
+      ],
+    });
+  });
+
+  function tijiao() {
+    const name = $('#name').val().trim();
+    const password = $('#password').val().trim();
+    const phone = $('#phone').val().trim();
+    const address = $('#address').val().trim();
+
+    if (name && password && phone && address) {
+      $('#submitBtn').attr('disabled', true);
+      $('#submitBtn').css('background-color', '#708090');
+
+      $.ajax({
+        type: 'POST',
+        url: '/doRegist',
+        dataType: 'json',
+        data: { name, password, phone, address },
+        timeout: 20000,
+        beforeSend: function () {
+          layer.msg('拼命注册中...', {
+            icon: 16,
+            shade: [0.5, '#f5f5f5'],
+            scrollbar: false,
+            offset: 'auto',
+            time: 600000,
+          });
+        },
+        success: function (data) {
+          layer.alert(data.message, { icon: data.result === 'success' ? 1 : 2 }, function () {
+            window.location.href = '/main';
+          });
+        },
+        error: function () {
+          layer.alert('服务器错误,请联系开发人员！', { icon: 2 });
+          $('#submitBtn').removeAttr('disabled');
+          $('#submitBtn').css('background-image', 'linear-gradient(135deg, #00c9ff, #92fe9d)');
+        },
+      });
+    } else {
+      let msg = '';
+      if (!name) msg = '姓名为必填项！';
+      else if (!password) msg = '密码为必填项！';
+      else if (!phone) msg = '请输入手机号';
+      else if (!address) msg = '请输入地址';
+
+      layer.open({
+        title: '错误提示',
+        content: msg,
+      });
+    }
+  }
+
+  // 自动监听输入框内容，恢复按钮状态和颜色
+  $(function () {
+    $('body').on('input propertychange', 'input', function () {
+      $('#submitBtn')
+        .removeAttr('disabled')
+        .css('background', 'linear-gradient(135deg, #00c9ff, #92fe9d)');
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理系统</title>
+    <link type="text/css" rel="stylesheet" th:href="@{/css/page.css}"/>
+    <link type="text/css" rel="stylesheet" th:href="@{/plug/layui/css/layui.css}" media="all"/>
+    <link type="text/css" rel="stylesheet" th:href="@{/js/layer/skin/layer.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.3.1.js"></script>
+    <script th:src="@{/js/layer/layer.js}"></script>
+    <script th:src="@{/js/userPage.js}"></script>
+    <style>
+        :root {
+            --primary-color: #4a8fe7;
+            --primary-light: rgba(74, 143, 231, 0.1);
+            --primary-hover: #3a7bd5;
+            --primary-active: #2a6bc5;
+            --success-color: #27AE60;
+            --danger-color: #EB5757;
+            --warning-color: #F2A93B;
+            --text-color: #2D3748;
+            --text-light: #718096;
+            --border-color: #E2E8F0;
+            --bg-color: #F7FAFC;
+            --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --input-bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            background-color: var(--bg-color);
+        }
+
+        .container {
+            margin: 20px auto;
+            width: 95%;
+            max-width: 1200px;
+        }
+
+        .first_div {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 0;
+            min-height: 400px;
+            overflow: hidden;
+        }
+
+        .title_div {
+            padding: 16px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-color);
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-color);
+        }
+
+        .title-text i {
+            font-size: 16px;
+        }
+
+        .search-panel {
+            padding: 16px 24px;
+            background-color: #f9fafb;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-group {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-group label {
+            white-space: nowrap;
+            margin-bottom: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .search-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .user-table thead tr {
+            background-color: #F8FAFC;
+        }
+
+        .user-table th {
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-color);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background-color: #F8FAFC;
+        }
+
+        .user-table td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .user-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .user-table tr:hover td {
+            background-color: var(--primary-light);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid transparent;
+        }
+
+        .action-btn.view {
+            background-color: rgba(74, 143, 231, 0.1);
+            color: var(--primary-color);
+            border-color: rgba(74, 143, 231, 0.2);
+        }
+
+        .action-btn.view:hover {
+            background-color: rgba(74, 143, 231, 0.2);
+        }
+
+        .action-btn.edit {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+            border-color: rgba(39, 174, 96, 0.2);
+        }
+
+        .action-btn.edit:hover {
+            background-color: rgba(39, 174, 96, 0.2);
+        }
+
+        /* 详情弹窗样式 */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .detail-modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .detail-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 700px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .detail-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .detail-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .detail-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .detail-body {
+            padding: 24px;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .detail-left {
+            flex: 1;
+            min-width: 250px;
+            padding-right: 20px;
+            text-align: center;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .detail-right {
+            flex: 2;
+            min-width: 250px;
+            padding-left: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 16px;
+            align-items: flex-start;
+        }
+
+        .detail-label {
+            width: 100px;
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .detail-value {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text-color);
+            word-break: break-word;
+        }
+
+        .detail-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 20px;
+            display: block;
+            border: 4px solid var(--primary-light);
+        }
+
+        .user-name {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        /* 编辑弹窗样式 */
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .edit-modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .edit-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 800px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .edit-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .edit-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .edit-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .edit-body {
+            padding: 24px;
+        }
+
+        /* 两列布局 - 用于普通用户和管理员 */
+        .edit-columns-2 {
+            display: flex;
+            width: 100%;
+        }
+        
+        .edit-columns-2 .edit-column {
+            flex: 1;
+            min-width: 0;
+            padding: 0 10px;
+        }
+        
+        .edit-columns-2 .edit-column:first-child {
+            border-right: 1px solid var(--border-color);
+        }
+        
+        /* 三列布局 - 用于医生 */
+        .edit-columns-3 {
+            display: flex;
+            width: 100%;
+        }
+        
+        .edit-columns-3 .edit-column {
+            flex: 1;
+            min-width: 0;
+            padding: 0 10px;
+        }
+        
+        .edit-columns-3 .edit-column:not(:last-child) {
+            border-right: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .edit-form-group {
+            margin-bottom: 16px;
+        }
+
+        .edit-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .edit-form-group input,
+        .edit-form-group select,
+        .edit-form-group textarea {
+            width: 90%;
+            max-width: 250px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .edit-form-group input[readonly] {
+            background-color: var(--input-bg);
+            cursor: not-allowed;
+        }
+
+        .edit-form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+            width: 90%;
+            max-width: 250px;
+        }
+
+        /* 密码重置区 */
+        .password-reset-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .reset-note {
+            background-color: #fff8e6;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            color: var(--text-light);
+        }
+
+        .reset-note i {
+            color: var(--warning-color);
+            margin-right: 5px;
+        }
+
+        .reset-btn {
+            background-color: var(--warning-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .reset-btn i {
+            margin-right: 5px;
+        }
+
+        .reset-btn:hover {
+            background-color: #e67e22;
+        }
+
+        /* 底部按钮区 */
+        .edit-footer {
+            padding: 16px 24px;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .edit-btn {
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cancel-btn {
+            background-color: #f0f0f0;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+
+        .cancel-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+        .save-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* 更新分页样式 */
+        .pagination {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-right: 15px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            min-width: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: transparent;
+            color: var(--text-light);
+        }
+
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 4px rgba(74, 143, 231, 0.2);
+        }
+
+        .page-btn:hover:not(.active) {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #e2e8f0;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .edit-body {
+                padding: 15px;
+            }
+            
+            .edit-columns-2,
+            .edit-columns-3 {
+                flex-direction: column;
+            }
+            
+            .edit-columns-2 .edit-column,
+            .edit-columns-3 .edit-column {
+                width: 100%;
+                padding: 0;
+            }
+            
+            .edit-columns-2 .edit-column:first-child,
+            .edit-columns-3 .edit-column:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding-bottom: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .edit-form-group input,
+            .edit-form-group select,
+            .edit-form-group textarea {
+                width: 100%;
+                max-width: none;
+            }
+            
+            .pagination {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .pagination-info {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .detail-body {
+                flex-direction: column;
+            }
+
+            .detail-left, .detail-right {
+                width: 100%;
+                padding: 0;
+            }
+
+            .detail-left {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding-bottom: 20px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="first_div">
+            <div class="title_div">
+                <div class="title-text">
+                    <i class="fas fa-users"></i>
+                    <span>用户管理系统</span>
+                </div>
+            </div>
+            
+            <div class="search-panel">
+                <div class="search-container">
+                    <div class="search-group">
+                        <label>用户ID：</label>
+                        <input type="text" id="searchInput" class="search-input" placeholder="输入用户ID">
+                    </div>
+                    <div class="search-buttons">
+                        <button type="button" class="layui-btn layui-btn-primary" id="resetBtn">
+                            <i class="fas fa-undo"></i> 重置
+                        </button>
+                        <button type="button" class="layui-btn" id="searchBtn">
+                            <i class="fas fa-search"></i> 查询
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="overflow-x: auto; padding: 0 16px;">
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>照片</th>
+                            <th>姓名</th>
+                            <th>年龄</th>
+                            <th>电话</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- 用户数据将在这里动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-user-slash"></i>
+                <p>暂无用户数据</p>
+            </div>
+            
+            <div class="pagination" id="pagination">
+                <div class="pagination-info" id="paginationInfo">
+                    <!-- 记录数信息将在这里动态生成 -->
+                </div>
+                <div class="pagination-controls" id="paginationControls">
+                    <!-- 分页按钮将在这里动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户详情弹窗 -->
+    <div class="detail-modal" id="detailModal">
+        <div class="detail-content">
+            <div class="detail-header">
+                <div class="detail-title">用户详情</div>
+                <div class="detail-close" onclick="closeDetailModal()">&times;</div>
+            </div>
+            <div class="detail-body" id="detailBody">
+                <!-- 用户详情将在这里动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑用户弹窗 -->
+    <div class="edit-modal" id="editModal">
+        <div class="edit-content">
+            <div class="edit-header">
+                <div class="edit-title">编辑用户信息</div>
+                <div class="edit-close" onclick="closeEditModal()">&times;</div>
+            </div>
+            <div class="edit-body" id="editBody">
+                <!-- 列布局将根据用户角色动态调整 -->
+            </div>
+            
+            <div class="edit-footer">
+                <button type="button" class="edit-btn cancel-btn" onclick="closeEditModal()">取消</button>
+                <button type="button" class="edit-btn save-btn" id="saveBtn">保存更改</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/jquery/jquery-3.3.1.js}"></script>
+    <script th:src="@{/plug/layui/layui.js}" charset="utf-8"></script>
+    <script th:src="@{/js/layer/skin/layer.js}"></script>
+    
+    <script>
+    // 全局变量
+    var currentPage = 1;
+    var pageSize = 10;
+    var totalUsers = 0;
+    var currentUserId = 0;
+    var currentUserRole = 0;
+    
+    // 页面加载完成后初始化
+    $(function(){
+        loadUsers();
+        
+        // 绑定按钮事件
+        $('#resetBtn').click(clearFilters);
+        $('#searchBtn').click(searchUsers);
+        $('#saveBtn').click(saveUser);
+        
+        // 初始隐藏弹窗
+        closeDetailModal();
+        closeEditModal();
+    });
+    
+    // 加载用户数据
+    function loadUsers() {
+        $.ajax({
+            url: '/admin/getAllUserByLimit',
+            type: 'POST',
+            data: {
+                page: currentPage,
+                limit: pageSize
+            },
+            dataType: 'json',
+            success: function(response) {
+                if(response && response.rows) {
+                    renderUserTable(response.rows);
+                    totalUsers = response.total || 0;
+                    renderPagination();
+                    
+                    if(response.rows.length === 0) {
+                        $('#emptyState').show();
+                        $('#userTableBody').hide();
+                    } else {
+                        $('#emptyState').hide();
+                        $('#userTableBody').show();
+                    }
+                } else {
+                    showEmptyState();
+                    layer.msg('获取用户数据失败', {icon: 2});
+                }
+            },
+            error: function(xhr) {
+                showEmptyState();
+                layer.msg('加载用户数据失败: ' + xhr.statusText, {icon: 2});
+            }
+        });
+    }
+    
+    function showEmptyState() {
+        $('#emptyState').show();
+        $('#userTableBody').hide();
+        $('#paginationControls').empty();
+        $('#paginationInfo').empty();
+    }
+    
+    // 渲染用户表格
+    function renderUserTable(users) {
+        var html = '';
+        
+        if(!users || users.length === 0) {
+            showEmptyState();
+            return;
+        }
+        
+        users.forEach(function(user) {
+            html += `
+                <tr>
+                    <td>${user.id}</td>
+                    <td><img src="${user.img || '/images/default-avatar.png'}" class="user-avatar" alt="用户头像"></td>
+                    <td>${escapeHtml(user.name)}</td>
+                    <td>${user.age || '-'}</td>
+                    <td>${escapeHtml(user.phone) || '-'}</td>
+                    <td>
+                        <div class="action-cell">
+                            <button class="action-btn view" onclick="showUserDetail(${user.id})">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="action-btn edit" onclick="editUser(${user.id})">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        $('#userTableBody').html(html);
+        $('#emptyState').hide();
+        $('#userTableBody').show();
+    }
+    
+    // 搜索用户
+    function searchUsers() {
+        var searchValue = $('#searchInput').val().trim();
+        currentPage = 1;
+        
+        if(searchValue === '') {
+            loadUsers();
+            return;
+        }
+        
+        // 只支持ID搜索
+        var searchId = null;
+        if(/^\d+$/.test(searchValue)) {
+            searchId = parseInt(searchValue);
+        } else {
+            layer.msg('请输入有效的用户ID', {icon: 2});
+            return;
+        }
+        
+        $.ajax({
+            url: '/admin/getUserById',
+            type: 'GET',
+            data: {
+                userId: searchId
+            },
+            dataType: 'json',
+            success: function(response) {
+                if(response) {
+                    // 将单个用户放入数组以便渲染表格
+                    renderUserTable([response]);
+                    totalUsers = 1;
+                    renderPagination();
+                } else {
+                    showEmptyState();
+                    layer.msg('未找到匹配的用户', {icon: 2});
+                }
+            },
+            error: function(xhr) {
+                showEmptyState();
+                layer.msg('搜索失败: ' + xhr.statusText, {icon: 2});
+            }
+        });
+    }
+    
+    // 清除筛选条件
+    function clearFilters() {
+        $('#searchInput').val('');
+        currentPage = 1;
+        loadUsers();
+    }
+    
+    // 渲染分页控件
+    function renderPagination() {
+        var totalPages = Math.ceil(totalUsers / pageSize);
+        var controlsHtml = '';
+        
+        // 上一页按钮
+        if(currentPage > 1) {
+            controlsHtml += `<button class="page-btn" onclick="goToPage(${currentPage - 1})">上一页</button>`;
+        }
+        
+        // 页码按钮
+        var startPage = Math.max(1, currentPage - 2);
+        var endPage = Math.min(totalPages, currentPage + 2);
+        
+        for(var i = startPage; i <= endPage; i++) {
+            if(i === currentPage) {
+                controlsHtml += `<button class="page-btn active">${i}</button>`;
+            } else {
+                controlsHtml += `<button class="page-btn" onclick="goToPage(${i})">${i}</button>`;
+            }
+        }
+        
+        // 下一页按钮
+        if(currentPage < totalPages) {
+            controlsHtml += `<button class="page-btn" onclick="goToPage(${currentPage + 1})">下一页</button>`;
+        }
+        
+        $('#paginationControls').html(controlsHtml);
+        $('#paginationInfo').html(`共 ${totalUsers} 条记录`);
+    }
+    
+    // 跳转到指定页码
+    function goToPage(page) {
+        currentPage = page;
+        var searchValue = $('#searchInput').val().trim();
+        
+        if(searchValue === '') {
+            loadUsers();
+        } else {
+            searchUsers();
+        }
+    }
+    
+    // 显示用户详情
+    function showUserDetail(userId) {
+        $.ajax({
+            url: '/admin/getUserWithRole',
+            type: 'GET',
+            data: {userId: userId},
+            dataType: 'json',
+            success: function(response) {
+                if(response && response.user) {
+                    // 合并角色信息到用户对象
+                    var user = response.user;
+                    user.roleId = response.roleId || 2;
+                    renderUserDetail(user);
+                    $('#detailModal').addClass('active');
+                } else {
+                    layer.msg('获取用户详情失败', {icon: 2});
+                }
+            },
+            error: function(xhr) {
+                layer.msg('请求用户详情失败: ' + xhr.statusText, {icon: 2});
+            }
+        });
+    }
+    
+    // 渲染用户详情
+    function renderUserDetail(user) {
+        // 基础信息部分
+        var html = `
+            <div class="detail-left">
+                <img src="${user.img || '/images/default-avatar.png'}" class="detail-avatar" alt="用户头像">
+                <div class="user-name">
+                    ${escapeHtml(user.name)}
+                </div>
+            </div>
+            
+            <div class="detail-right">
+                <div class="detail-row">
+                    <div class="detail-label">ID:</div>
+                    <div class="detail-value">${user.id}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">年龄:</div>
+                    <div class="detail-value">${user.age || '-'}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">电话:</div>
+                    <div class="detail-value">${escapeHtml(user.phone) || '-'}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">邮箱:</div>
+                    <div class="detail-value">${escapeHtml(user.email) || '-'}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">地址:</div>
+                    <div class="detail-value">${escapeHtml(user.address) || '-'}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">创建时间:</div>
+                    <div class="detail-value">${formatDate(user.createTime) || '-'}</div>
+                </div>
+        `;
+
+        // 如果是医生角色，添加医疗信息部分
+        if(user.roleId == 3) {
+            html += `
+                <div class="detail-row">
+                    <div class="detail-label">资格证书:</div>
+                    <div class="detail-value">${escapeHtml(user.qualification) || '-'}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">医院地址:</div>
+                    <div class="detail-value">${escapeHtml(user.hospitalAddress) || '-'}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">科室:</div>
+                    <div class="detail-value">${escapeHtml(user.department) || '-'}</div>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">简历:</div>
+                    <div class="detail-value">${escapeHtml(user.info) || '-'}</div>
+                </div>
+            `;
+        }
+
+        // 闭合标签
+        html += `</div>`;
+        
+        $('#detailBody').html(html);
+    }
+    
+    // 关闭详情弹窗
+    function closeDetailModal() {
+        $('#detailModal').removeClass('active');
+    }
+    
+    // 根据用户角色渲染编辑表单
+    function renderEditForm(user, roleId) {
+        var isMedicalStaff = (roleId == 3);
+        var html = '';
+        
+        if(isMedicalStaff) {
+            // 医生 - 三列布局
+            html += `
+                <div class="edit-columns-3">
+                    <!-- 第一列：基本信息 -->
+                    <div class="edit-column">
+                        <div class="section-title">
+                            <i class="fas fa-user"></i> 基本信息
+                        </div>
+                        <div class="edit-form-group">
+                            <label>用户ID</label>
+                            <input type="text" id="editId" value="${user.id || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>姓名</label>
+                            <input type="text" id="editName" value="${escapeHtml(user.name) || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>电话</label>
+                            <input type="text" id="editPhone" value="${escapeHtml(user.phone) || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>邮箱</label>
+                            <input type="text" id="editEmail" value="${escapeHtml(user.email) || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>创建时间</label>
+                            <input type="text" id="editCreateTime" value="${formatDate(user.createTime) || '-'}" readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- 第二列：医疗信息 -->
+                    <div class="edit-column">
+                        <div class="section-title">
+                            <i class="fas fa-user-md"></i> 医疗信息
+                        </div>
+                        <div class="edit-form-group">
+                            <label>资格证书</label>
+                            <input type="text" id="editQualification" value="${escapeHtml(user.qualification) || ''}">
+                        </div>
+                        <div class="edit-form-group">
+                            <label>医院地址</label>
+                            <input type="text" id="editHospitalAddress" value="${escapeHtml(user.hospitalAddress) || ''}">
+                        </div>
+                        <div class="edit-form-group">
+                            <label>科室</label>
+                            <select id="editDepartment" class="search-input">
+                                <option value="">请选择科室</option>
+                                <option value="全科诊疗科（基础医疗科）" ${user.department === '全科诊疗科（基础医疗科）' ? 'selected' : ''}>全科诊疗科（基础医疗科）</option>
+                                <option value="外科" ${user.department === '外科' ? 'selected' : ''}>外科</option>
+                                <option value="内科" ${user.department === '内科' ? 'selected' : ''}>内科</option>
+                                <option value="皮肤科" ${user.department === '皮肤科' ? 'selected' : ''}>皮肤科</option>
+                                <option value="眼科" ${user.department === '眼科' ? 'selected' : ''}>眼科</option>
+                                <option value="牙科" ${user.department === '牙科' ? 'selected' : ''}>牙科</option>
+                                <option value="急诊与重症监护科" ${user.department === '急诊与重症监护科' ? 'selected' : ''}>急诊与重症监护科</option>
+                                <option value="影像科" ${user.department === '影像科' ? 'selected' : ''}>影像科</option>
+                                <option value="检验科" ${user.department === '检验科' ? 'selected' : ''}>检验科</option>
+                                <option value="传染病科" ${user.department === '传染病科' ? 'selected' : ''}>传染病科</option>
+                            </select>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>简介</label>
+                            <textarea id="editInfo">${escapeHtml(user.info) || ''}</textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- 第三列：权限和其他信息 -->
+                    <div class="edit-column">
+                        <div class="section-title">
+                            <i class="fas fa-shield-alt"></i> 权限设置
+                        </div>
+                        <div class="edit-form-group">
+                            <label>用户角色</label>
+                            <select id="editRole">
+                                <option value="1" ${roleId == 1 ? 'selected' : ''}>管理员</option>
+                                <option value="2" ${roleId == 2 ? 'selected' : ''}>普通用户</option>
+                                <option value="3" ${roleId == 3 ? 'selected' : ''}>医护人员</option>
+                            </select>
+                        </div>
+                        
+                        <div class="section-title">
+                            <i class="fas fa-info-circle"></i> 其他信息
+                        </div>
+                        <div class="edit-form-group">
+                            <label>年龄</label>
+                            <input type="text" id="editAge" value="${user.age || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>地址</label>
+                            <input type="text" id="editAddress" value="${escapeHtml(user.address) || ''}" readonly>
+                        </div>
+                        
+                        <!-- 密码重置区 -->
+                        <div class="password-reset-section">
+                            <div class="section-title">
+                                <i class="fas fa-key"></i> 密码重置
+                            </div>
+                            <div class="reset-note">
+                                <i class="fas fa-info-circle"></i> 重置时请指定新密码
+                            </div>
+                            <button type="button" class="reset-btn" onclick="resetPasswordDefault()">
+                                <i class="fas fa-sync-alt"></i> 立即重置
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            // 管理员/普通用户 - 两列布局
+            html += `
+                <div class="edit-columns-2">
+                    <!-- 第一列：基本信息 -->
+                    <div class="edit-column">
+                        <div class="section-title">
+                            <i class="fas fa-user"></i> 基本信息
+                        </div>
+                        <div class="edit-form-group">
+                            <label>用户ID</label>
+                            <input type="text" id="editId" value="${user.id || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>姓名</label>
+                            <input type="text" id="editName" value="${escapeHtml(user.name) || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>电话</label>
+                            <input type="text" id="editPhone" value="${escapeHtml(user.phone) || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>邮箱</label>
+                            <input type="text" id="editEmail" value="${escapeHtml(user.email) || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>创建时间</label>
+                            <input type="text" id="editCreateTime" value="${formatDate(user.createTime) || '-'}" readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- 第二列：权限和其他信息 -->
+                    <div class="edit-column">
+                        <div class="section-title">
+                            <i class="fas fa-shield-alt"></i> 权限设置
+                        </div>
+                        <div class="edit-form-group">
+                            <label>用户角色</label>
+                            <select id="editRole">
+                                <option value="1" ${roleId == 1 ? 'selected' : ''}>管理员</option>
+                                <option value="2" ${roleId == 2 ? 'selected' : ''}>普通用户</option>
+                                <option value="3" ${roleId == 3 ? 'selected' : ''}>医护人员</option>
+                            </select>
+                        </div>
+                        
+                        <div class="section-title">
+                            <i class="fas fa-info-circle"></i> 其他信息
+                        </div>
+                        <div class="edit-form-group">
+                            <label>年龄</label>
+                            <input type="text" id="editAge" value="${user.age || ''}" readonly>
+                        </div>
+                        <div class="edit-form-group">
+                            <label>地址</label>
+                            <input type="text" id="editAddress" value="${escapeHtml(user.address) || ''}" readonly>
+                        </div>
+                        
+                        <!-- 密码重置区 -->
+                        <div class="password-reset-section">
+                            <div class="section-title">
+                                <i class="fas fa-key"></i> 密码重置
+                            </div>
+                            <div class="reset-note">
+                                <i class="fas fa-info-circle"></i> 重置时请指定新密码
+                            </div>
+                            <button type="button" class="reset-btn" onclick="resetPasswordDefault()">
+                                <i class="fas fa-sync-alt"></i> 立即重置
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        $('#editBody').html(html);
+    }
+    
+    // 编辑用户
+    function editUser(userId) {
+        currentUserId = userId;
+        $.ajax({
+            url: '/admin/getUserWithRole',
+            type: 'GET',
+            data: {userId: userId},
+            dataType: 'json',
+            success: function(response) {
+                if(response && response.user) {
+                    var user = response.user;
+                    currentUserRole = response.roleId || 2;
+                    
+                    // 关闭现有弹窗
+                    closeEditModal();
+                    
+                    // 根据角色渲染不同的编辑布局
+                    renderEditForm(user, currentUserRole);
+                    
+                    // 显示新弹窗
+                    $('#editModal').addClass('active');
+                    
+                    // 重新绑定保存按钮事件
+                    $('#saveBtn').off('click').on('click', function() {
+                        saveUser(currentUserRole);
+                    });
+                    
+                    // 绑定角色变化事件
+                    $('#editRole').off('change').on('change', function() {
+                        var newRole = $(this).val();
+                        if(newRole != currentUserRole) {
+                            layer.confirm('更改用户角色将刷新编辑页面，是否继续？', {
+                                icon: 3,
+                                title: '提示',
+                                btn: ['确定', '取消']
+                            }, function(index){
+                                layer.close(index);
+                                
+                                // 先保存角色变更
+                                $.ajax({
+                                    url: '/admin/updateUserRole',
+                                    type: 'POST',
+                                    data: {
+                                        userId: currentUserId,
+                                        roleId: newRole
+                                    },
+                                    success: function(response) {
+                                        if(response === 'SUCCESS') {
+                                            // 角色更新成功后，重新加载编辑表单
+                                            currentUserRole = newRole;
+                                            editUser(currentUserId);
+                                            
+                                            // 添加一个小的延迟确保DOM更新完成
+                                            setTimeout(function() {
+                                                // 如果是医生角色，恢复之前填写的医疗信息
+                                                if(currentUserRole == 3) {
+                                                    $('#editQualification').val(user.qualification || '');
+                                                    $('#editHospitalAddress').val(user.hospitalAddress || '');
+                                                    $('#editDepartment').val(user.department || '');
+                                                    $('#editInfo').val(user.info || '');
+                                                }
+                                            }, 300);
+                                        } else {
+                                            layer.msg('角色更新失败: ' + response, {icon: 2});
+                                            $(this).val(currentUserRole); // 恢复原来的选择
+                                        }
+                                    },
+                                    error: function(xhr) {
+                                        layer.msg('角色更新失败: ' + xhr.statusText, {icon: 2});
+                                        $(this).val(currentUserRole); // 恢复原来的选择
+                                    }
+                                });
+                            }, function(index){
+                                // 取消操作，恢复原来的角色选择
+                                layer.close(index);
+                                $(this).val(currentUserRole);
+                            });
+                        }
+                    });
+                } else {
+                    layer.msg('用户不存在', {icon: 2});
+                }
+            },
+            error: function() {
+                layer.msg('获取用户信息失败', {icon: 2});
+            }
+        });
+    }
+    
+    // 保存用户信息
+    function saveUser(roleId) {
+        if (!currentUserId) {
+            layer.msg('请先选择要编辑的用户', {icon: 2});
+            return;
+        }
+        
+        var isMedicalStaff = (roleId == 3);
+        var userData = {
+            userId: currentUserId,
+            roleId: roleId
+        };
+        
+        // 如果是医护人员，添加医疗信息字段
+        if(isMedicalStaff) {
+            userData.qualification = $('#editQualification').val();
+            userData.hospitalAddress = $('#editHospitalAddress').val();
+            userData.department = $('#editDepartment').val();
+            userData.info = $('#editInfo').val();
+        }
+        
+        layer.load(2); // 显示加载中
+        
+        $.ajax({
+            url: '/admin/updateMedicalStaff',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(userData),
+            success: function(response) {
+                layer.closeAll('loading');
+                if (response === 'SUCCESS') {
+                    layer.msg('用户信息更新成功', {
+                        icon: 1,
+                        time: 1000,
+                        end: function() {
+                            // 关闭弹窗并刷新页面
+                            closeEditModal();
+                            loadUsers();
+                        }
+                    });
+                } else {
+                    layer.msg('更新失败: ' + response, {icon: 2});
+                }
+            },
+            error: function(xhr) {
+                layer.closeAll('loading');
+                console.error('请求失败:', xhr);
+                layer.msg('更新失败: ' + (xhr.responseText || xhr.statusText), {icon: 2});
+            }
+        });
+    }
+    
+    // 关闭编辑弹窗
+    function closeEditModal() {
+        $('#editModal').removeClass('active');
+    }
+    
+    // 密码重置
+    function resetPasswordDefault() {
+        if (!currentUserId || currentUserId === 0) {
+            layer.msg('请先选择要操作的用户', {icon: 2});
+            return;
+        }
+        
+        layer.prompt({title: '指定新密码（至少 12 位）', formType: 1}, function(value, index) {
+            if (value.trim().length < 12) { layer.msg('密码长度不足'); return; }
+            layer.close(index);
+            layer.load(2);
+            
+            $.ajax({
+                url: '/admin/resetPassword',
+                type: 'POST',
+                data: {
+                    userId: currentUserId,
+                    newPassword: value.trim()
+                },
+                success: function(response) {
+                    layer.closeAll('loading');
+                    if(response === 'SUCCESS') {
+                        layer.msg('密码已更新', {icon: 1, time: 2000});
+                    } else {
+                        layer.msg('密码重置失败: ' + response, {icon: 2, time: 2000});
+                    }
+                },
+                error: function(xhr) {
+                    layer.closeAll('loading');
+                    console.error('AJAX 请求失败:', xhr);
+                    var errorMsg = xhr.responseJSON ? xhr.responseJSON.message : xhr.statusText;
+                    layer.msg('密码重置失败: ' + errorMsg, {icon: 2, time: 2000});
+                }
+            });
+        });
+    }
+    
+    // 格式化日期
+    function formatDate(dateStr) {
+        if(!dateStr) return '';
+        try {
+            const date = new Date(dateStr);
+            return date.toLocaleString();
+        } catch(e) {
+            return dateStr;
+        }
+    }
+    
+    // HTML转义函数
+    function escapeHtml(unsafe) {
+        if(!unsafe) return '';
+        return unsafe.toString()
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+    </script>
+</body>
+</html>

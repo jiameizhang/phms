@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html style="height: 90%; width: 100%" xmlns:th="http://www.thymeleaf.org" xmlns:tiles="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <!-- layui -->
+    <link type="text/css" rel="stylesheet" th:href="@{/css/page.css}" />
+    <link type="text/css" rel="stylesheet" th:href="@{/plug/layui/css/layui.css}"  media="all"/>
+    <script type="text/javascript" th:src="@{/plug/layui/layui.js}"  charset="utf-8"></script>
+    <style>
+        /* 高级浅蓝色系查询面板样式 */
+        .query-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 120, 215, 0.1);
+            margin-bottom: 15px; /* 减小底部间距 */
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .query-item {
+            display: flex;
+            align-items: center;
+        }
+        .query-label {
+            font-weight: 500;
+            color: #4a6b8a;
+            margin-right: 10px;
+            min-width: 70px;
+        }
+        .enhanced-select {
+            min-width: 180px;
+            border-radius: 6px;
+            border: 1px solid #c7e0f4;
+            padding: 8px 12px;
+            background-color: #f5fafd;
+            transition: all 0.3s;
+            color: #2c5b8a;
+            box-sizing: border-box;
+        }
+        .enhanced-select:hover {
+            border-color: #90c8f5;
+        }
+        .enhanced-select:focus {
+            border-color: #4dabf7;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(77, 171, 247, 0.3);
+        }
+        .enhanced-date {
+            min-width: 160px;
+            border-radius: 6px;
+            border: 1px solid #c7e0f4;
+            padding: 8px 12px;
+            background-color: #f5fafd;
+            transition: all 0.3s;
+            color: #2c5b8a;
+            box-sizing: border-box;
+        }
+        .enhanced-date:hover {
+            border-color: #90c8f5;
+        }
+        .enhanced-date:focus {
+            border-color: #4dabf7;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(77, 171, 247, 0.3);
+        }
+        .query-button {
+            background: linear-gradient(135deg, #4dabf7 0%, #228be6 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 24px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 6px rgba(34, 139, 230, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .query-button:hover {
+            background: linear-gradient(135deg, #3d9bef 0%, #1c7ed6 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(34, 139, 230, 0.4);
+        }
+        .query-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(34, 139, 230, 0.3);
+        }
+        .query-button::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+            transition: all 0.3s;
+        }
+        .query-button:hover::after {
+            left: 100%;
+        }
+        /* 图表容器样式 - 调整高度 */
+        .chart-container {
+            height: calc(100%); /* 增加高度比例 */
+            min-height: 400px; /* 增加最小高度 */
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 120, 215, 0.1);
+            padding: 15px;
+            box-sizing: border-box;
+            margin-bottom: 10px; /* 减小底部间距 */
+        }
+        /* 时间拉动条高级样式 */
+        .echarts-slider {
+            height: 30px !important;
+            background: rgba(200, 200, 200, 0.2) !important;
+            border-radius: 6px !important;
+            border: 1px solid rgba(150, 150, 150, 0.2) !important;
+            backdrop-filter: blur(2px);
+        }
+        .echarts-slider-handle {
+            background-color: #4dabf7 !important;
+            border: 2px solid #fff !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+            width: 12px !important;
+            height: 24px !important;
+            margin-top: -12px !important;
+        }
+        .echarts-slider-dataBackground {
+            background: rgba(220, 220, 220, 0.3) !important;
+            border-radius: 6px !important;
+        }
+        .echarts-slider-filler {
+            background: rgba(77, 171, 247, 0.3) !important;
+            border-radius: 6px !important;
+        }
+        /* 主容器样式 */
+        .main-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px; /* 减小内边距 */
+            box-sizing: border-box;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .query-panel {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .query-item {
+                width: 100%;
+            }
+            .enhanced-select, .enhanced-date {
+                width: 100%;
+            }
+            .query-button {
+                width: 100%;
+                margin-top: 10px;
+            }
+            .chart-container {
+                height: calc(100% - 150px); /* 移动端调整高度 */
+                min-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body style="height: 90%;width: 100%; margin: 0; padding: 0; background: #f0f7ff;">
+<script type="text/javascript" th:src="@{/js/jquery/jquery-3.3.1.js}"></script>
+<script type="text/javascript" th:src="@{/js/echarts/echarts.js}"></script>
+
+<div class="main-container">
+    <!-- 优化后的查询面板 -->
+    <div class="query-panel">
+        <div class="query-item">
+            <span class="query-label">选择医生:</span>
+            <select id="petId" name="petId" class="enhanced-select">
+                <option value="">请选择医生</option>
+            </select>
+        </div>
+        <div class="query-item">
+            <span class="query-label">选择日期:</span>
+            <input id="ckTime" type="text" name="ckTime" class="enhanced-date" placeholder="请选择日期"/>
+        </div>
+        <button class="query-button" onclick="cx()">查询</button>
+    </div>
+
+    <div class="chart-container" id="container"></div>
+</div>
+
+<script type="text/javascript" th:inline="javascript">
+    // 初始化变量
+    var doctors = [[${doctors}]] || [];
+    var time = [[${time}]] || [];
+    var value = [[${value}]] || [];
+    var docName = [[${docName}]] || '医生';
+    var dom = document.getElementById("container");
+    var myChart = echarts.init(dom);
+    
+    // 初始化日期控件 - 使用浅蓝色主题
+    layui.use(['laydate', 'form'], function(){
+        var laydate = layui.laydate;
+        
+        laydate.render({
+            elem: '#ckTime',
+            type: 'date',
+            trigger: 'click',
+            value: new Date(),
+            theme: '#4dabf7', // 浅蓝色
+            done: function(value, date) {
+                if(value) {
+                    cx();
+                }
+            }
+        });
+    });
+
+    // 渲染图表函数
+    function fulshEchart(n, v, t) {
+        console.log("【原始数据】医生:", n);
+        console.log("【原始数据】时间:", t);
+        console.log("【原始数据】值:", v);
+        
+        // 1. 处理时间格式
+        var processedTimes = [];
+        var processedValues = [];
+        
+        // 2. 生成9:00-21:00的完整时间序列
+        var fullTimeSlots = [];
+        for(var h = 9; h <= 21; h++) {
+            fullTimeSlots.push((h < 10 ? '0' + h : h) + ':00');
+        }
+        
+        // 3. 初始化所有时间段为0
+        var fullValues = new Array(fullTimeSlots.length).fill(0);
+        
+        // 4. 处理原始数据
+        if(t && v && t.length > 0 && v.length > 0) {
+            for(var i = 0; i < t.length; i++) {
+                var rawTime = t[i];
+                var timeStr = rawTime;
+                
+                // 处理带日期的时间格式
+                if(rawTime.includes(' ')) {
+                    timeStr = rawTime.split(' ')[1];
+                }
+                
+                // 提取小时
+                var hour = parseInt(timeStr.split(':')[0]);
+                
+                // 只处理9:00-21:00的数据
+                if(hour >= 9 && hour <= 21) {
+                    var slotIndex = hour - 9;
+                    fullValues[slotIndex] = v[i] || 0;
+                }
+            }
+        }
+        
+        console.log("【处理后】时间:", fullTimeSlots);
+        console.log("【处理后】值:", fullValues);
+        
+        // 5. 配置图表选项 - 调整了title.top和grid.top
+        var option = {
+            title: {
+                text: n + '医生的预约情况 (9:00-21:00)',
+                subtext: '仅显示工作时间的预约数据',
+                left: 'center',
+                top: '15px',  // 减小标题顶部间距
+                textStyle: {
+                    fontSize: 18,
+                    fontWeight: 'bold',
+                    color: '#2c5b8a'
+                },
+                subtextStyle: {
+                    color: '#6b8ab1',
+                    fontSize: 13
+                }
+            },
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                },
+                formatter: function(params) {
+                    return params[0].name + '<br/>预约次数: ' + params[0].value;
+                },
+                backgroundColor: 'rgba(240, 247, 255, 0.95)',
+                borderColor: '#c7e0f4',
+                textStyle: {
+                    color: '#2c5b8a'
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '15%',
+                top: '20%',  // 减小顶部间距
+                containLabel: true,
+                backgroundColor: '#fff'
+            },
+            xAxis: {
+                type: 'category',
+                data: fullTimeSlots,
+                axisLabel: {
+                    interval: 0,
+                    rotate: 45,
+                    color: '#4a6b8a',
+                    margin: 15
+                },
+                axisLine: {
+                    lineStyle: {
+                        color: '#c7e0f4'
+                    }
+                },
+                axisTick: {
+                    lineStyle: {
+                        color: '#c7e0f4'
+                    }
+                }
+            },
+            yAxis: {
+                type: 'value',
+                minInterval: 1,
+                axisLabel: {
+                    color: '#4a6b8a',
+                    formatter: '{value} 次'
+                },
+                axisLine: {
+                    show: true,
+                    lineStyle: {
+                        color: '#c7e0f4'
+                    }
+                },
+                splitLine: {
+                    lineStyle: {
+                        type: 'dashed',
+                        color: '#e7f3ff'
+                    }
+                }
+            },
+            series: [{
+                name: '预约次数',
+                type: 'bar',
+                barWidth: '60%',
+                data: fullValues,
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#6ec1ff' },
+                        { offset: 1, color: '#4dabf7' }
+                    ]),
+                    borderRadius: [4, 4, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#4dabf7' },
+                            { offset: 1, color: '#228be6' }
+                        ])
+                    }
+                },
+                label: {
+                    show: true,
+                    position: 'top',
+                    color: '#2c5b8a',
+                    formatter: function(params) {
+                        return params.value > 0 ? params.value : '';
+                    }
+                },
+                markLine: {
+                    silent: true,
+                    data: [{
+                        type: 'average',
+                        name: '平均值'
+                    }],
+                    lineStyle: {
+                        color: '#90c8f5'
+                    },
+                    label: {
+                        position: 'middle',
+                        formatter: '平均: {c}',
+                        color: '#4a6b8a'
+                    }
+                }
+            }],
+            dataZoom: [
+                {
+                    type: 'inside',
+                    start: 0,
+                    end: 100,
+                    zoomLock: true
+                },
+                {
+                    type: 'slider',
+                    bottom: '6%',
+                    height: 30,
+                    start: 0,
+                    end: 100,
+                    backgroundColor: 'rgba(200, 200, 200, 0.2)',
+                    dataBackground: {
+                        lineStyle: {
+                            color: 'rgba(150, 150, 150, 0.5)',
+                            width: 1
+                        },
+                        areaStyle: {
+                            color: 'rgba(220, 220, 220, 0.3)'
+                        }
+                    },
+                    fillerColor: 'rgba(77, 171, 247, 0.3)',
+                    borderColor: 'rgba(150, 150, 150, 0.2)',
+                    handleIcon: 'path://M10.7,11.9v-1.3H9.3v1.3c-4.9,0.3-8.8,4.4-8.8,9.4c0,5,3.9,9.1,8.8,9.4v1.3h1.3v-1.3c4.9-0.3,8.8-4.4,8.8-9.4C19.5,16.3,15.6,12.2,10.7,11.9z M13.3,24.4H6.7V23h6.6V24.4z M13.3,19.6H6.7v-1.4h6.6V19.6z',
+                    handleSize: '80%',
+                    handleStyle: {
+                        color: '#4dabf7',
+                        borderColor: '#fff',
+                        borderWidth: 2,
+                        shadowBlur: 3,
+                        shadowColor: 'rgba(0, 0, 0, 0.2)',
+                        shadowOffsetX: 1,
+                        shadowOffsetY: 1,
+                        opacity: 1
+                    },
+                    moveHandleStyle: {
+                        color: '#228be6'
+                    },
+                    emphasis: {
+                        handleStyle: {
+                            color: '#1c7ed6',
+                            borderColor: '#fff'
+                        }
+                    },
+                    brushSelect: false,
+                    brushStyle: {
+                        color: 'rgba(77, 171, 247, 0.2)'
+                    },
+                    labelFormatter: '',
+                    showDetail: false,
+                    showDataShadow: 'auto',
+                    realtime: true,
+                    textStyle: {
+                        color: '#4a6b8a'
+                    },
+                    zlevel: 0
+                }
+            ]
+        };
+
+        // 6. 渲染图表
+        myChart.setOption(option, true);
+        
+        // 添加自定义样式类
+        setTimeout(function() {
+            var slider = document.querySelector('.echarts-slider');
+            if(slider) {
+                slider.classList.add('custom-slider');
+            }
+        }, 300);
+        
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    }
+
+    // 查询函数
+    function cx(){
+        var id = $("#petId").val();
+        var ckTime = $("#ckTime").val();
+        
+        if (!id) {
+            layer.msg('请选择医生', {icon: 2});
+            return;
+        }
+        
+        if (!ckTime) {
+            layer.msg('请选择日期', {icon: 2});
+            return;
+        }
+        
+        var loading = layer.load(2, {shade: [0.3, '#000']});
+        
+        $.ajax({
+            type: "POST",
+            url: "/health/getFreeTime",
+            data: {
+                "id": id, 
+                "date": ckTime,
+                "startHour": 9,
+                "endHour": 21
+            },
+            dataType: 'json',
+            success: function(data){
+                layer.close(loading);
+                
+                if(!data || !data.t || !data.v) {
+                    layer.msg('获取数据失败', {icon: 2});
+                    return;
+                }
+                
+                fulshEchart(data.n || '医生', data.v, data.t);
+            },
+            error: function(xhr) {
+                layer.close(loading);
+                layer.msg('请求失败: ' + xhr.statusText, {icon: 2});
+                console.error("请求失败:", xhr);
+            }
+        });
+    }
+
+    // 页面加载初始化
+    $(function(){
+        // 初始化医生下拉框
+        var select = $("#petId");
+        select.empty();
+        select.append('<option value="">请选择医生</option>');
+        
+        if(doctors && doctors.length > 0) {
+            doctors.forEach(function(d) {
+                select.append('<option value="' + d.id + '">' + d.name + '</option>');
+            });
+            
+            // 如果有初始医生，默认选中
+            if(docName && doctors.some(d => d.name === docName)) {
+                select.val(doctors.find(d => d.name === docName).id);
+            }
+        }
+        
+        // 设置默认日期为今天
+        var today = new Date();
+        var todayStr = today.getFullYear() + '-' + 
+                      String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                      String(today.getDate()).padStart(2, '0');
+        $("#ckTime").val(todayStr);
+        
+        // 如果有初始数据则渲染，否则自动查询
+        if(time && value && time.length > 0 && value.length > 0) {
+            fulshEchart(docName, value, time);
+        } else if(doctors && doctors.length > 0) {
+            cx();
+        }
+    });
+</script>
+</body>
+</html>

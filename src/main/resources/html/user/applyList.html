@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物医疗预约系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link type="text/css" rel="stylesheet" th:href="@{/plug/layui/css/layui.css}" media="all"/>
+    <script type="text/javascript" th:src="@{/plug/layui/layui.js}" charset="utf-8"></script>
+    <style>
+        :root {
+            --primary-color: #4a8bfc;
+            --light-primary: #e6f0fa;
+            --success-color: #67c23a;
+            --warning-color: #e6a23c;
+            --danger-color: #f56c6c;
+            --info-color: #909399;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --light-text: #666666;
+            --border-color: #e4e7ed;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", STHeiti, "Microsoft YaHei", sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1200px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            margin-top: 12px;
+        }
+
+        .card-header {
+            padding: 8px 15px;
+        }
+
+        .card-body {
+            padding: 12px;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #f0f7ff;
+            color: #3a7bd5;
+            border: 1px solid #d1e3f8;
+        }
+
+        .status-confirmed {
+            background-color: #f0f9eb;
+            color: #67c23a;
+            border: 1px solid #e1f3d8;
+        }
+
+        .status-cancelled {
+            background-color: #fef0f0;
+            color: #f56c6c;
+            border: 1px solid #fde2e2;
+        }
+
+        .status-completed {
+            background-color: #f0f9eb;
+            color: #67c23a;
+            border: 1px solid #e1f3d8;
+        }
+
+        .status-expired {
+            background-color: #f5f5f5;
+            color: var(--light-text);
+            border: 1px solid #e4e7ed;
+        }
+
+        .time-slot {
+            padding: 4px 8px;
+            margin: 2px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+            border: 1px solid var(--border-color);
+        }
+
+        .time-slot.available {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .time-slot.available:hover {
+            background-color: #e6f0fa;
+            border-color: var(--primary-color);
+        }
+
+        .time-slot.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .time-slot.unavailable {
+            background-color: #f5f5f5;
+            color: var(--light-text);
+            cursor: not-allowed;
+            border-color: #f5f5f5;
+        }
+
+        .alert-center {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            min-width: 250px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .table th, .table td {
+            padding: 6px;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        .action-btn {
+            min-width: 80px;
+            padding: 3px 8px;
+            font-size: 12px;
+        }
+
+        .form-control, .form-select {
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+
+        .modal-content {
+            font-size: 13px;
+        }
+
+        .modal-header {
+            padding: 10px 15px;
+        }
+
+        .modal-body {
+            padding: 15px;
+        }
+
+        .modal-footer {
+            padding: 10px;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+
+        h5 {
+            font-size: 15px;
+        }
+
+        /* Center all modals */
+        .modal {
+            text-align: center;
+            padding: 0 !important;
+        }
+
+        .modal:before {
+            content: '';
+            display: inline-block;
+            height: 100%;
+            vertical-align: middle;
+            margin-right: -4px;
+        }
+
+        .modal-dialog {
+            display: inline-block;
+            text-align: left;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-2">
+    <!-- Search and filter area -->
+    <div class="card">
+        <div class="card-body p-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="form-group mb-0" style="width: 200px;">
+                    <select class="form-select form-select-sm" id="searchStatus">
+                        <option value="">全部状态</option>
+                        <option value="1">已预约</option>
+                        <option value="2">已确认</option>
+                        <option value="3">已取消</option>
+                        <option value="4">已就诊</option>
+                        <option value="5">已失效</option>
+                    </select>
+                </div>
+                <button id="newAppointmentBtn" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>新建预约
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment table -->
+    <div class="card mt-2">
+        <div class="card-header d-flex justify-content-between align-items-center p-2">
+            <h5 class="mb-0" style="font-size: 14px;"><i class="fas fa-calendar-alt me-2"></i>我的预约记录</h5>
+            <div>
+                <i class="fas fa-sync-alt" id="refreshBtn" style="cursor: pointer; font-size: 13px;"></i>
+            </div>
+        </div>
+        <div class="card-body p-2">
+            <div class="table-responsive">
+                <table id="appointmentTable" class="table table-hover w-100 mb-0">
+                    <thead>
+                    <tr>
+                        <th width="15%">预约编号</th>
+                        <th width="12%">宠物</th>
+                        <th width="12%">医生</th>
+                        <th width="15%">科室</th>
+                        <th width="18%">预约时间</th>
+                        <th width="10%">状态</th>
+                        <th width="18%">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointment modal -->
+<div class="modal fade" id="appointmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white p-2">
+                <h5 class="modal-title" style="font-size: 14px;">新建预约</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"
+                        style="font-size: 12px;"></button>
+            </div>
+            <div class="modal-body p-2" id="appointmentModalBody">
+                <form id="appointmentForm">
+                    <div class="row mb-2">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label mb-1">用户姓名</label>
+                            <input type="text" class="form-control form-control-sm" id="userName" readonly>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label mb-1">联系电话</label>
+                            <input type="tel" class="form-control form-control-sm" id="userPhone" readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="petSelect" class="form-label mb-1">选择宠物 <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" id="petSelect" required>
+                            <option value="" selected disabled>请选择宠物</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="departmentSelect" class="form-label mb-1">选择科室 <span
+                                class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" id="departmentSelect" required>
+                            <option value="" selected disabled>请选择科室</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="doctorSelect" class="form-label mb-1">选择医生 <span
+                                class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" id="doctorSelect" disabled required>
+                            <option value="" selected disabled>请先选择科室</option>
+                        </select>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-6 mb-2">
+                            <label for="appointmentDate" class="form-label mb-1">预约日期 <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control form-control-sm" id="appointmentDate" required>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label mb-1">选择时间段 <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-sm" id="timeSlotSelect" disabled required>
+                                <option value="" selected disabled>请先选择医生和日期</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="symptoms" class="form-label mb-1">症状描述 <span class="text-danger">*</span></label>
+                        <textarea class="form-control form-control-sm" id="symptoms" rows="3"
+                                  placeholder="请简要描述宠物的症状..." required style="font-size: 12px;"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <span id="submitText">提交预约</span>
+                            <span id="loadingSpinner" class="spinner-border spinner-border-sm" role="status"
+                                  aria-hidden="true" style="display: none;"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detail modal -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white p-2">
+                <h5 class="modal-title" style="font-size: 14px;">预约详情</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"
+                        style="font-size: 12px;"></button>
+            </div>
+            <div class="modal-body p-2">
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>预约编号：</strong><span id="detailNo"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>状态：</strong><span id="detailStatus" class="status-badge"></span></p>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>宠物：</strong><span id="detailPet"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>医生：</strong><span id="detailDoctor"></span></p>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>科室：</strong><span id="detailDepartment"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>预约时间：</strong><span id="detailTime"></span></p>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <p class="mb-1"><strong>症状描述：</strong></p>
+                    <div id="detailSymptoms" class="p-2 bg-light rounded" style="font-size: 12px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer p-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">关闭</button>
+                <button id="cancelBtn" type="button" class="btn btn-danger btn-sm">取消预约</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Alert container -->
+<div id="alertContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        const appointmentModal = new bootstrap.Modal('#appointmentModal');
+        const detailModal = new bootstrap.Modal('#detailModal');
+        let currentAppointmentId = null;
+        let currentUser = {};
+
+        // Store original form HTML for resetting
+        const originalFormHtml = $('#appointmentModalBody').html();
+
+        // Initialize date picker with restrictions
+        function initDatePicker() {
+            const today = new Date();
+            const maxDate = new Date();
+            maxDate.setDate(today.getDate() + 7); // 7 days from now
+
+            $('#appointmentDate').attr('min', formatDateForInput(today));
+            $('#appointmentDate').attr('max', formatDateForInput(maxDate));
+
+            $('#appointmentDate').change(function () {
+                const selectedDate = new Date($(this).val());
+                const now = new Date();
+
+                if (selectedDate < now) {
+                    showAlert('不能选择过去的日期', 'warning');
+                    $(this).val(formatDateForInput(now));
+                    return;
+                }
+
+                if (selectedDate > maxDate) {
+                    showAlert('只能选择未来7天内的日期', 'warning');
+                    $(this).val(formatDateForInput(maxDate));
+                    return;
+                }
+
+                // Load available time slots when date changes
+                loadTimeSlots();
+            });
+        }
+
+        function formatDateForInput(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Format date to yyyy/mm/dd
+        function formatDateTime(dateStr) {
+            if (!dateStr) return '无';
+            try {
+                const date = new Date(dateStr);
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                return `${year}/${month}/${day} ${hours}:${minutes}`;
+            } catch (e) {
+                return dateStr;
+            }
+        }
+
+        // Status badge helper
+        function getStatusBadge(status) {
+            let text = '', cls = '';
+            switch (status) {
+                case 1:
+                    text = '已预约';
+                    cls = 'status-pending';
+                    break;
+                case 2:
+                    text = '已确认';
+                    cls = 'status-confirmed';
+                    break;
+                case 3:
+                    text = '已取消';
+                    cls = 'status-cancelled';
+                    break;
+                case 4:
+                    text = '已就诊';
+                    cls = 'status-completed';
+                    break;
+                case 5:
+                    text = '已失效';
+                    cls = 'status-expired';
+                    break;
+                default:
+                    text = '未知';
+                    cls = '';
+            }
+            return `<span class="status-badge ${cls}">${text}</span>`;
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 1:
+                    return 'status-pending';
+                case 2:
+                    return 'status-confirmed';
+                case 3:
+                    return 'status-cancelled';
+                case 4:
+                    return 'status-completed';
+                case 5:
+                    return 'status-expired';
+                default:
+                    return '';
+            }
+        }
+
+        // Show centered alert
+        function showAlert(message, type) {
+            const alertId = 'alert-' + Date.now();
+            const alertHtml = `
+                <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show alert-center" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+
+            $('#alertContainer').html(alertHtml);
+
+            // Auto dismiss after 3 seconds
+            setTimeout(() => {
+                $(`#${alertId}`).alert('close');
+            }, 3000);
+        }
+
+        function loadAppointments(page = 1, limit = 10) {
+            const status = $('#searchStatus').val();
+
+            $.ajax({
+                url: '/user/apply/getAllByLimit',
+                type: 'POST',
+                data: {
+                    status: status,
+                    page: page,
+                    limit: limit
+                },
+                beforeSend: function () {
+                    $('#appointmentTable tbody').html('<tr><td colspan="7" class="text-center">加载中...</td></tr>');
+                },
+                success: function (response) {
+                    if (response.code === 0) {
+                        renderAppointments(response.data);
+                    } else {
+                        showAlert(response.msg || '获取预约记录失败', 'danger');
+                        $('#appointmentTable tbody').html('<tr><td colspan="7" class="text-center">暂无预约记录</td></tr>');
+                    }
+                },
+                error: function (xhr) {
+                    showAlert('网络错误: ' + xhr.statusText, 'danger');
+                    $('#appointmentTable tbody').html('<tr><td colspan="7" class="text-center">加载失败</td></tr>');
+                }
+            });
+        }
+
+        // Render appointments to table
+        function renderAppointments(data) {
+            const $tbody = $('#appointmentTable tbody');
+            $tbody.empty();
+
+            if (data.length === 0) {
+                $tbody.html('<tr><td colspan="7" class="text-center">暂无预约记录</td></tr>');
+                return;
+            }
+
+            data.forEach(item => {
+                const row = `
+                    <tr>
+                        <td>${item.appointmentNo || '无'}</td>
+                        <td>${item.petName || '未知宠物'}</td>
+                        <td>${item.doctorName || '未指定'}</td>
+                        <td>${item.departmentName || '未指定'}</td>
+                        <td>${formatDateTime(item.appTime)}</td>
+                        <td>${getStatusBadge(item.status)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary action-btn view-btn" data-id="${item.id}">
+                                <i class="fas fa-eye me-1"></i>查看详情
+                            </button>
+                              ${(item.status === 4&&item.rating==null) ?
+                    `<button class="btn btn-sm btn-outline-danger ms-1 action-btn comment-btn" data-id="${item.id}">
+                                评价服务
+                              </button>` : ''}
+                              ${(item.status === 4&&item.rating!=null) ?
+                    `<button class="btn btn-sm btn-outline layui-bg-orange ms-1 action-btn comment-show-btn" data-id="${item.id}" data-comment="${item.comment}"  data-rating="${item.rating}">
+                                查看评价
+                              </button>` : ''}
+                            ${(item.status === 1 || item.status === 2) ?
+                    `<button class="btn btn-sm btn-outline-danger ms-1 action-btn cancel-btn" data-id="${item.id}">
+                                  <i class="fas fa-times me-1"></i>取消
+                              </button>` : ''}
+                        </td>
+                    </tr>
+                `;
+                $tbody.append(row);
+            });
+        }
+
+        // Load user info and pets
+        function loadUserInfo() {
+            $.ajax({
+                url: '/user/apply/getCurrentUserPets',
+                type: 'GET',
+                success: function (response) {
+                    if (response.code === 0) {
+                        currentUser = response.data.user || {};
+                        $('#userName').val(currentUser.name || '无');
+                        $('#userPhone').val(currentUser.phone || '无');
+
+                        const $petSelect = $('#petSelect');
+                        $petSelect.empty();
+                        if (response.data.pets && response.data.pets.length > 0) {
+                            $petSelect.append('<option value="" selected disabled>请选择宠物</option>');
+                            response.data.pets.forEach(pet => {
+                                $petSelect.append(`<option value="${pet.id}">${pet.name}</option>`);
+                            });
+                        } else {
+                            $petSelect.append('<option value="" disabled>暂无宠物，请先添加宠物</option>');
+                            showAlert('您还没有添加宠物，请先添加宠物', 'warning');
+                        }
+                    } else {
+                        showAlert('获取用户信息失败: ' + response.msg, 'danger');
+                    }
+                },
+                error: function () {
+                    showAlert('网络错误，请重试', 'danger');
+                }
+            });
+        }
+
+        // Load departments
+        function loadDepartments() {
+            $.ajax({
+                url: '/user/apply/getAllDepartments',
+                type: 'GET',
+                success: function (response) {
+                    const $deptSelect = $('#departmentSelect');
+                    $deptSelect.empty();
+
+                    if (response.code === 0 && response.data && response.data.length > 0) {
+                        $deptSelect.append('<option value="" selected disabled>请选择科室</option>');
+                        response.data.forEach(dept => {
+                            $deptSelect.append(`<option value="${dept.id}">${dept.name}</option>`);
+                        });
+                    } else {
+                        $deptSelect.append('<option value="" disabled>暂无科室数据</option>');
+                        showAlert('获取科室数据失败: ' + (response.msg || '无可用科室'), 'warning');
+                    }
+                },
+                error: function () {
+                    showAlert('网络错误，请重试', 'danger');
+                }
+            });
+        }
+
+        // Department change handler
+        $('#departmentSelect').change(function () {
+            const deptId = $(this).val();
+            if (!deptId) {
+                $('#doctorSelect').prop('disabled', true).html('<option value="" selected disabled>请先选择科室</option>');
+                $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>请先选择医生和日期</option>');
+                return;
+            }
+
+            $.ajax({
+                url: '/user/apply/getDoctorsByDepartment',
+                type: 'GET',
+                data: {departmentId: deptId},
+                beforeSend: function () {
+                    $('#doctorSelect').prop('disabled', true).html('<option value="" selected disabled>加载中...</option>');
+                },
+                success: function (response) {
+                    const $doctorSelect = $('#doctorSelect');
+                    $doctorSelect.empty();
+
+                    if (response.code === 0 && response.data && response.data.length > 0) {
+                        $doctorSelect.append('<option value="" selected disabled>请选择医生</option>');
+                        response.data.forEach(doctor => {
+                            $doctorSelect.append(`<option value="${doctor.id}">${doctor.name}</option>`);
+                        });
+                        $doctorSelect.prop('disabled', false);
+                    } else {
+                        $doctorSelect.append('<option value="" disabled>该科室暂无医生</option>');
+                        showAlert(response.msg || '该科室暂无医生', 'warning');
+                    }
+                },
+                error: function () {
+                    showAlert('网络错误，请重试', 'danger');
+                    $('#doctorSelect').html('<option value="" disabled>加载失败</option>');
+                }
+            });
+        });
+
+        // Doctor change handler
+        $('#doctorSelect').change(function () {
+            const doctorId = $(this).val();
+            if (!doctorId) {
+                $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>请先选择医生和日期</option>');
+                return;
+            }
+
+            // Enable date picker and load time slots if date is already selected
+            if ($('#appointmentDate').val()) {
+                loadTimeSlots();
+            }
+        });
+
+        // Load available time slots (9:00-21:00, 30-minute intervals)
+        function loadTimeSlots() {
+            const doctorId = $('#doctorSelect').val();
+            const date = $('#appointmentDate').val();
+
+            if (!doctorId || !date) {
+                $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>请先选择医生和日期</option>');
+                return;
+            }
+
+            $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>加载时间段中...</option>');
+
+            // Get booked slots from server
+            $.ajax({
+                url: '/user/apply/getBookedTimeSlots',
+                type: 'GET',
+                data: {
+                    doctorId: doctorId,
+                    date: date
+                },
+                success: function (response) {
+                    if (response.code === 0) {
+                        renderTimeSlots(response.data);
+                    } else {
+                        showAlert('获取时间段失败: ' + response.msg, 'danger');
+                        $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>获取时间段失败</option>');
+                    }
+                },
+                error: function () {
+                    showAlert('网络错误，请重试', 'danger');
+                    $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>获取时间段失败</option>');
+                }
+            });
+        }
+
+        // Render available time slots (9:00-21:00, 30-minute intervals)
+        function renderTimeSlots(bookedSlots) {
+            const $timeSlotSelect = $('#timeSlotSelect');
+            $timeSlotSelect.empty();
+
+            // Generate all possible time slots (9:00-21:00, 30-minute intervals)
+            const allSlots = [];
+            for (let hour = 9; hour <= 21; hour++) {
+                for (let minute = 0; minute < 60; minute += 30) {
+                    if (hour === 21 && minute > 0) break; // Don't go past 21:00
+                    const startTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+                    const endMinute = minute + 30;
+                    const endHour = endMinute >= 60 ? hour + 1 : hour;
+                    const endTime = `${String(endHour).padStart(2, '0')}:${String(endMinute % 60).padStart(2, '0')}`;
+                    allSlots.push(`${startTime}-${endTime}`);
+                }
+            }
+
+            // Get current time to disable past slots for today
+            const now = new Date();
+            const isToday = new Date($('#appointmentDate').val()).toDateString() === now.toDateString();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+
+            // Create options for each time slot
+            let hasAvailableSlots = false;
+            allSlots.forEach(slot => {
+                const [startTime, endTime] = slot.split('-');
+                const [startHour, startMinute] = startTime.split(':').map(Number);
+
+                // Check if slot is booked
+                const isBooked = bookedSlots.some(booked => booked.time === slot);
+
+                // Check if slot is in the past (for today)
+                let isPast = false;
+                if (isToday) {
+                    if (startHour < currentHour || (startHour === currentHour && startMinute < currentMinute)) {
+                        isPast = true;
+                    }
+                }
+
+                // Only add available slots
+                if (!isBooked && !isPast) {
+                    $timeSlotSelect.append(`<option value="${slot}">${startTime}-${endTime}</option>`);
+                    hasAvailableSlots = true;
+                }
+            });
+
+            if (hasAvailableSlots) {
+                $timeSlotSelect.prepend('<option value="" selected disabled>请选择时间段</option>');
+                $timeSlotSelect.prop('disabled', false);
+            } else {
+                $timeSlotSelect.append('<option value="" selected disabled>该医生当天无可用时间段</option>');
+                $timeSlotSelect.prop('disabled', true);
+            }
+        }
+
+        // Handle appointment form submission
+        function handleAppointmentSubmit() {
+            const selectedTimeSlot = $('#timeSlotSelect').val();
+            if (!selectedTimeSlot) {
+                showAlert('请选择时间段', 'warning');
+                return false;
+            }
+
+            const petId = $('#petSelect').val();
+            if (!petId) {
+                showAlert('请选择宠物', 'warning');
+                return false;
+            }
+
+            const doctorId = $('#doctorSelect').val();
+            if (!doctorId) {
+                showAlert('请选择医生', 'warning');
+                return false;
+            }
+
+            const date = $('#appointmentDate').val();
+            if (!date) {
+                showAlert('请选择预约日期', 'warning');
+                return false;
+            }
+
+            const symptoms = $('#symptoms').val();
+            if (!symptoms || symptoms.trim().length < 5) {
+                showAlert('请填写至少5个字符的症状描述', 'warning');
+                return false;
+            }
+
+            // Prepare form data
+            const formData = {
+                petId: petId,
+                doctorId: doctorId,
+                appTime: `${date} ${selectedTimeSlot.split('-')[0]}:00`,
+                info: symptoms,
+                phone:$("#userPhone").val()
+            };
+
+            $('#submitText').hide();
+            $('#loadingSpinner').show();
+
+            $.ajax({
+                url: '/user/apply/doAdd',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (response) {
+                    if (response.status === 'success') {
+                        // Show success message with appointment number
+                        const successHtml = `
+                            <div class="text-center">
+                                <h5 class="text-success mb-3">预约成功！</h5>
+                                <p>您的预约编号: <strong>${response.appointmentNo}</strong></p>
+                                <p>请妥善保存您的预约编号</p>
+                                <button class="btn btn-primary btn-sm" id="closeAfterSuccess">确定</button>
+                            </div>
+                        `;
+
+                        // Replace form with success message
+                        $('#appointmentForm').html(successHtml);
+
+                        // Add click handler for the close button
+                        $('#closeAfterSuccess').click(function () {
+                            appointmentModal.hide();
+                            resetAppointmentForm();
+                        });
+
+                        // Refresh appointment list
+                        loadAppointments();
+                    } else {
+                        showAlert(response.msg || '预约失败', 'danger');
+                    }
+                },
+                error: function (xhr) {
+                    showAlert('网络错误，请重试: ' + xhr.responseText, 'danger');
+                },
+                complete: function () {
+                    $('#submitText').show();
+                    $('#loadingSpinner').hide();
+                }
+            });
+
+            return false;
+        }
+
+        // Reset appointment form to initial state
+        function resetAppointmentForm() {
+            $('#appointmentModalBody').html(originalFormHtml);
+            loadUserInfo();
+            loadDepartments();
+            initDatePicker();
+
+            // Re-attach event handlers
+            $('#departmentSelect').change(function () {
+                const deptId = $(this).val();
+                if (!deptId) {
+                    $('#doctorSelect').prop('disabled', true).html('<option value="" selected disabled>请先选择科室</option>');
+                    $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>请先选择医生和日期</option>');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/user/apply/getDoctorsByDepartment',
+                    type: 'GET',
+                    data: {departmentId: deptId},
+                    beforeSend: function () {
+                        $('#doctorSelect').prop('disabled', true).html('<option value="" selected disabled>加载中...</option>');
+                    },
+                    success: function (response) {
+                        const $doctorSelect = $('#doctorSelect');
+                        $doctorSelect.empty();
+
+                        if (response.code === 0 && response.data && response.data.length > 0) {
+                            $doctorSelect.append('<option value="" selected disabled>请选择医生</option>');
+                            response.data.forEach(doctor => {
+                                $doctorSelect.append(`<option value="${doctor.id}">${doctor.name}</option>`);
+                            });
+                            $doctorSelect.prop('disabled', false);
+                        } else {
+                            $doctorSelect.append('<option value="" disabled>该科室暂无医生</option>');
+                            showAlert(response.msg || '该科室暂无医生', 'warning');
+                        }
+                    },
+                    error: function () {
+                        showAlert('网络错误，请重试', 'danger');
+                        $('#doctorSelect').html('<option value="" disabled>加载失败</option>');
+                    }
+                });
+            });
+
+            $('#doctorSelect').change(function () {
+                const doctorId = $(this).val();
+                if (!doctorId) {
+                    $('#timeSlotSelect').prop('disabled', true).html('<option value="" selected disabled>请先选择医生和日期</option>');
+                    return;
+                }
+
+                if ($('#appointmentDate').val()) {
+                    loadTimeSlots();
+                }
+            });
+
+            $('#appointmentForm').submit(function (e) {
+                e.preventDefault();
+                handleAppointmentSubmit();
+            });
+        }
+
+        // View appointment details
+        $('#appointmentTable').on('click', '.view-btn', function () {
+            const id = $(this).data('id');
+            currentAppointmentId = id;
+
+            $.ajax({
+                url: '/user/apply/getAppointmentDetail',
+                type: 'GET',
+                data: {id: id},
+                beforeSend: function () {
+                    $('#detailModal').find('span').text('');
+                    $('#detailSymptoms').text('');
+                },
+                success: function (response) {
+                    if (response.success) {
+                        const data = response.data;
+                        const appointment = data.appointment;
+
+                        $('#detailNo').text(appointment.appointmentNo || '无');
+                        $('#detailPet').text(data.petName || '未知宠物');
+                        $('#detailDoctor').text(data.doctorName || '未指定');
+                        $('#detailDepartment').text(data.departmentName || '未指定');
+                        $('#detailTime').text(data.formattedTime || '无');
+                        $('#detailSymptoms').text(appointment.info || '无');
+
+                        // Set status badge
+                        const statusBadge = getStatusBadge(appointment.status);
+                        $('#detailStatus').html(statusBadge).addClass(getStatusClass(appointment.status));
+
+                        // Show/hide cancel button based on status
+                        $('#cancelBtn').toggle(appointment.status === 1 || appointment.status === 2);
+
+                        detailModal.show();
+                    } else {
+                        showAlert(response.msg || '获取详情失败', 'danger');
+                    }
+                },
+                error: function () {
+                    showAlert('网络错误，请重试', 'danger');
+                }
+            });
+        });
+
+        // Cancel appointment
+        $('#cancelBtn').click(function () {
+            if (!confirm('确定要取消此预约吗？取消后该时间段将重新开放预约')) return;
+
+            $.ajax({
+                url: '/user/apply/cancelAppointment',
+                type: 'POST',
+                data: {id: currentAppointmentId},
+                success: function (response) {
+                    if (response === 'SUCCESS') {
+                        showAlert('取消成功，该时间段已重新开放', 'success');
+                        detailModal.hide();
+                        loadAppointments();
+                    } else {
+                        showAlert('取消失败', 'danger');
+                    }
+                },
+                error: function () {
+                    showAlert('网络错误，请重试', 'danger');
+                }
+            });
+        });
+
+        // Cancel appointment from table
+        $('#appointmentTable').on('click', '.cancel-btn', function () {
+            const id = $(this).data('id');
+            if (!confirm('确定要取消此预约吗？取消后该时间段将重新开放预约')) return;
+
+            $.ajax({
+                url: '/user/apply/cancelAppointment',
+                type: 'POST',
+                data: {id: id},
+                success: function (response) {
+                    if (response === 'SUCCESS') {
+                        showAlert('取消成功，该时间段已重新开放', 'success');
+                        loadAppointments();
+                    } else {
+                        showAlert('取消失败', 'danger');
+                    }
+                },
+                error: function () {
+                    showAlert('网络错误，请重试', 'danger');
+                }
+            });
+        });
+
+        $('#appointmentTable').on('click', '.comment-show-btn', function () {
+            var comment=$(this).data('comment')
+            var star=$(this).data('rating')
+                layui.use(['layer', 'rate'], function(){
+                    var layer = layui.layer;
+                    var rate = layui.rate;
+
+
+                    // 打开一个 layer 弹出框
+                    layer.open({
+                        type: 1,
+                        area: ['300px', '200px'],
+                        title: '用户评价',
+                        content: '<div style="padding:20px">评分：<div id="rateContainer"></div><div>评价内容：'+comment+'</div></div>', // 弹出框内容
+                        success: function(layero, index) {
+                            // 在弹出框内容中初始化评分组件
+                            rate.render({
+                                elem: '#rateContainer',
+                                value: star, // 初始值
+                                readonly: true, // 是否只读
+                                setIcon: {
+                                    star: 'layui-icon-rate', // 未选中时的星星图标
+                                    starFill: 'layui-icon-rate-solid' // 选中时的星星图标
+                                },
+                                choose: function(value){
+                                    console.log(value); // 打印选中的评分值
+                                }
+                            });
+                        }
+                    });
+
+
+                });
+
+        })
+        $('#appointmentTable').on('click', '.comment-btn', function () {
+
+            var id=$(this).data('id')
+            layui.use(['layer', 'rate', 'form'], function () {
+                var layer = layui.layer;
+                var rate = layui.rate;
+                var form = layui.form;
+                // 打开一个 layer 弹出框
+                layer.open({
+                    type: 1,
+                    area: ['500px', '400px'],
+                    title: '评价',
+                    content: `<div class="layui-form" style="margin:20px;">
+            <div class="layui-form-item">
+                <label class="layui-form-label" style="width:100px"> 评分</label>
+                <div class="layui-input-block">
+
+                    <div id="rateContainer"></div>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"  style="width:100px">评价内容</label>
+                <div class="layui-input-block">
+                    <textarea name="comment" required lay-verify="required" placeholder="请输入评价内容"
+                              class="layui-textarea"></textarea>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button class="layui-btn" lay-submit lay-filter="submitForm">提交</button>
+                </div>
+            </div>
+        </div>`,
+                    success: function (layero, index) {
+                        // 初始化评分组件
+                        rate.render({
+                            elem: '#rateContainer',
+                            value: 0, // 初始值
+                            readonly: false, // 是否只读
+                            setIcon: {
+                                star: 'layui-icon-rate', // 未选中时的星星图标
+                                starFill: 'layui-icon-rate-solid' // 选中时的星星图标
+                            },
+                            choose: function (value) {
+                                // 保存评分值到隐藏域
+                                document.getElementById('rateValue').value = value;
+                            }
+                        });
+
+                        // 添加隐藏域用于保存评分值
+                        var rateValueInput = document.createElement('input');
+                        rateValueInput.type = 'hidden';
+                        rateValueInput.id = 'rateValue';
+                        rateValueInput.name = 'rating';
+                        document.querySelector('.layui-form').appendChild(rateValueInput);
+                    }
+                });
+
+                // 监听表单提交
+                form.on('submit(submitForm)', function (data) {
+                    var formData = data.field; // 获取表单数据
+                    formData.id=id
+                    // 使用 AJAX 提交表单
+                    $.ajax({
+                        url: '/user/apply/rateAppointment', // 提交的 URL
+                        type: 'post', // 提交方式
+                        data: formData, // 提交的数据
+                        success: function (res) {
+                            // 提交成功后的回调
+                            console.log(res);
+                            if(res=="SUCCESS"){
+                                layer.msg('提交成功', {icon: 1, time: 1500}, function () {
+                                    layer.closeAll(); // 关闭所有弹出框
+                                    loadAppointments()
+                                });
+                            }else{
+                                layer.error(res)
+                            }
+
+                        },
+                        error: function (err) {
+                            // 提交失败后的回调
+                            console.log(err);
+                            layer.msg('提交失败', {icon: 2});
+                        }
+                    });
+
+                    return false; // 阻止表单的默认提交行为
+                });
+            });
+        })
+        // New appointment button
+        $('#newAppointmentBtn').click(function () {
+            resetAppointmentForm();
+            appointmentModal.show();
+        });
+
+        // Refresh button
+        $('#refreshBtn').click(function () {
+            loadAppointments();
+            showAlert('数据已刷新', 'success');
+        });
+
+        // Status filter change
+        $('#searchStatus').change(function () {
+            loadAppointments();
+        });
+
+        // Initialize form submit handler
+        $('#appointmentForm').submit(function (e) {
+            e.preventDefault();
+            handleAppointmentSubmit();
+        });
+
+        // Initialize modals to be centered
+        $(window).on('shown.bs.modal', function () {
+            $(this).trigger('focus');
+        });
+
+        // Initialize
+        loadAppointments();
+    });
+</script>
+</body>
+</html>

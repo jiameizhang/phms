@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.phms.mapper.DepartmentMapper">
+    <resultMap id="BaseResultMap" type="com.phms.pojo.Department">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, description, create_time
+    </sql>
+
+    <select id="selectAll" resultType="com.phms.pojo.Department">
+        SELECT id, name FROM department ORDER BY id ASC
+    </select>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT <include refid="Base_Column_List"/>
+        FROM department
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByDoctorId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT d.* FROM department d
+        JOIN user_department ud ON d.id = ud.dept_id
+        WHERE ud.user_id = #{doctorId}
+        LIMIT 1
+    </select>
+</mapper>

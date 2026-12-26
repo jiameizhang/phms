@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通知管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #72C1BB;
+            --secondary-color: #5AAFA8;
+            --accent-color: #8BD3CD;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #4a4a4a;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin-top: 2rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            border-bottom: none;
+        }
+        
+        .card-header h3 {
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-header h3 i {
+            margin-right: 10px;
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        #addInformBtn {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        #addInformBtn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .table {
+            margin-top: 1.5rem;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .table thead th {
+            background-color: #f1f3f9;
+            color: #4a4a4a;
+            font-weight: 600;
+            border: none;
+            padding: 1rem;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s;
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(114, 193, 187, 0.05);
+        }
+        
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-top: 1px solid #f1f3f9;
+        }
+		/* 在原有的CSS样式中添加或修改以下部分 */
+		/* 操作单元格居中样式 */
+		.table tbody td:nth-child(4) {
+		    text-align: center;
+		}
+
+		.btn-edit {
+		    background-color: var(--light-color);
+		    color: var(--primary-color);
+		    border: 1px solid var(--light-color);
+		    padding: 0.375rem 0.75rem;
+		    transition: all 0.3s;
+		    margin-right: 0.5rem;
+		}
+
+		.btn-delete {
+		    background-color: var(--light-color);
+		    color: #ff6b6b;
+		    border: 1px solid var(--light-color);
+		    padding: 0.375rem 0.75rem;
+		    transition: all 0.3s;
+		}
+
+		.btn-edit:hover {
+		    background-color: var(--primary-color);
+		    color: white;
+		    transform: translateY(-2px);
+		}
+
+		.btn-delete:hover {
+		    background-color: #ff6b6b;
+		    color: white;
+		    transform: translateY(-2px);
+		}
+
+		/* 按钮容器样式 */
+		.btn-group-horizontal {
+			display: inline-flex;
+		    flex-direction: row;
+			justify-content: center;
+		    gap: 0.5rem; /* 添加按钮之间的间距 */
+		}
+		.alert {
+		    border-radius: 8px;
+		    padding: 1rem 1.5rem;
+		    position: fixed;
+		    top: 20px;
+		    right: 20px;
+		    z-index: 1050; /* 确保高于模态框的 z-index (通常为 1040) */
+		}
+        
+        .pagination .page-item .page-link {
+            color: var(--primary-color);
+            border: 1px solid #dee2e6;
+            margin: 0 3px;
+            border-radius: 6px;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .modal-content {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(139, 211, 205, 0.25);
+        }
+        
+        .content-preview {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            min-height: 100px;
+            border: 1px dashed #dee2e6;
+        }
+        
+        .badge-date {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: normal;
+            padding: 0.35em 0.65em;
+        }
+        
+        .highlight {
+            color: #ff4757;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="bi bi-megaphone"></i> 通知管理</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <button id="addInformBtn" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> 发布新通知
+                        </button>
+                    </div>
+                    <div class="d-flex">
+                        <input type="text" class="form-control me-2" id="searchInput" placeholder="搜索通知..." style="width: 250px;">
+                        <select class="form-select" id="sortSelect" style="width: 150px;">
+                            <option value="newest">最新优先</option>
+                            <option value="oldest">最早优先</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="alert alert-success alert-dismissible fade show" id="successMessage" style="display:none;" role="alert">
+                    <strong><i class="bi bi-check-circle"></i> 成功!</strong> <span id="successMsg"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div class="alert alert-danger alert-dismissible fade show" id="errorMessage" style="display:none;" role="alert">
+                    <strong><i class="bi bi-exclamation-triangle"></i> 错误!</strong> <span id="errorMsg"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th width="25%">标题</th>
+                                <th width="30%">内容摘要</th>
+                                <th width="20%">发布时间</th>
+                                <th width="25%">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="informTableBody">
+                            <!-- 动态加载数据 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted" id="pageInfo">
+                        显示 <span id="startItem">0</span> 到 <span id="endItem">0</span> 条，共 <span id="totalItems">0</span> 条通知
+                    </div>
+                    <ul class="pagination" id="pagination">
+                        <!-- 分页将通过JavaScript动态生成 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/编辑模态框 -->
+    <div class="modal fade" id="informModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle"><i class="bi bi-megaphone"></i> 发布新通知</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="informForm">
+                        <input type="hidden" id="informId">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">标题 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" required placeholder="请输入通知标题">
+                        </div>
+                        <div class="mb-3">
+                            <label for="content" class="form-label">内容 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="content" rows="6" required placeholder="请输入通知内容"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">内容预览</label>
+                            <div class="content-preview" id="contentPreview">
+                                输入内容后将显示预览...
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> 取消
+                    </button>
+                    <button type="button" class="btn btn-primary" id="saveInformBtn">
+                        <i class="bi bi-save"></i> 保存通知
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 当前页码
+        let currentPage = 1;
+        const pageSize = 10;
+        let totalItems = 0;
+
+        // 显示消息
+        function showMessage(type, message) {
+            const alertBox = $(`#${type}Message`);
+            $(`#${type}Msg`).text(message);
+            alertBox.fadeIn().delay(5000).fadeOut();
+        }
+
+        // 更新页面信息
+        function updatePageInfo() {
+            const start = (currentPage - 1) * pageSize + 1;
+            const end = Math.min(currentPage * pageSize, totalItems);
+            
+            $('#startItem').text(start);
+            $('#endItem').text(end);
+            $('#totalItems').text(totalItems);
+        }
+
+        // 渲染表格
+        function renderTable(informs) {
+            const tbody = $('#informTableBody');
+            tbody.empty();
+            const keyword = $('#searchInput').val().trim().toLowerCase();
+            
+            if (informs.length === 0) {
+                tbody.append(`<tr><td colspan="4">${keyword ? '没有找到匹配通知' : '暂无通知数据'}</td></tr>`);
+                return;
+            }
+
+            informs.forEach(inform => {
+                // 高亮匹配文本
+                const highlight = (text) => {
+                    if (!keyword) return text;
+                    return text.replace(new RegExp(keyword, 'gi'), 
+                        match => `<span class="highlight">${match}</span>`);
+                };
+                
+                const row = `<tr>
+                    <td>${highlight(inform.title)}</td>
+                    <td>${highlight(inform.content.substring(0,15))}...</td>
+                    <td>${new Date(inform.createTime).toLocaleString()}</td>
+					<td>
+					    <div class="btn-group-horizontal">
+					        <button class="btn btn-edit" data-id="${inform.id}" title="编辑">
+					            <i class="bi bi-pencil"></i> 编辑
+					        </button>
+					        <button class="btn btn-delete" data-id="${inform.id}" title="删除">
+					            <i class="bi bi-trash"></i> 删除
+					        </button>
+					    </div>
+					</td>
+                </tr>`;
+                tbody.append(row);
+            });
+        }
+
+        // 格式化日期
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        // 渲染分页
+        function renderPagination(total) {
+            const totalPages = Math.ceil(total / pageSize);
+            const pagination = $('#pagination');
+            pagination.empty();
+
+            if (totalPages <= 1) return;
+
+            // 上一页
+            pagination.append(`
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" data-page="${currentPage - 1}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            `);
+
+            // 显示最多5个页码
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+            
+            if (currentPage <= 3) {
+                endPage = Math.min(5, totalPages);
+            }
+            if (currentPage >= totalPages - 2) {
+                startPage = Math.max(1, totalPages - 4);
+            }
+
+            // 第一页
+            if (startPage > 1) {
+                pagination.append(`
+                    <li class="page-item">
+                        <a class="page-link" href="#" data-page="1">1</a>
+                    </li>
+                    ${startPage > 2 ? '<li class="page-item disabled"><span class="page-link">...</span></li>' : ''}
+                `);
+            }
+
+            // 页码
+            for (let i = startPage; i <= endPage; i++) {
+                pagination.append(`
+                    <li class="page-item ${currentPage === i ? 'active' : ''}">
+                        <a class="page-link" href="#" data-page="${i}">${i}</a>
+                    </li>
+                `);
+            }
+
+            // 最后一页
+            if (endPage < totalPages) {
+                pagination.append(`
+                    ${endPage < totalPages - 1 ? '<li class="page-item disabled"><span class="page-link">...</span></li>' : ''}
+                    <li class="page-item">
+                        <a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a>
+                    </li>
+                `);
+            }
+
+            // 下一页
+            pagination.append(`
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" data-page="${currentPage + 1}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            `);
+        }
+
+        function initModal(title, id = null) {
+            $('#modalTitle').text(title);
+            $('#informId').val(id || '');
+            $('#title').val('');
+            $('#content').val('');
+            $('#contentPreview').text('输入内容后将显示预览...');
+
+            if (id) {
+                // 编辑模式，加载数据
+                $.get('/admin/getInformById?id=' + id, function(inform) {
+                    $('#title').val(inform.title);
+                    $('#content').val(inform.content);
+                    $('#contentPreview').text(inform.content);
+                }).fail(function(xhr) {
+                    showMessage('error', '加载通知数据失败: ' + (xhr.responseJSON?.message || xhr.statusText));
+                });
+            }
+            const modal = new bootstrap.Modal(document.getElementById('informModal'));
+            modal.show();
+        }
+
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            // 加载通知
+            loadInforms();
+
+            // 内容预览
+            $('#content').on('input', function() {
+                $('#contentPreview').text($(this).val() || '输入内容后将显示预览...');
+            });
+
+            // 搜索功能
+            $('#searchInput').on('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    loadInforms(1);
+                }
+            });
+            // 修改排序选择事件处理
+            $('#sortSelect').change(function() {
+                loadInforms(1); // 排序变化时回到第一页
+            });
+
+            function loadInforms(page = 1) {
+                const sort = $('#sortSelect').val();
+                let orderBy = '';
+                
+                if (sort === 'newest') {
+                    orderBy = 'createTime DESC'; // 修改为createTime
+                } else if (sort === 'oldest') {
+                    orderBy = 'createTime ASC';  // 修改为createTime
+                }
+                
+                $.ajax({
+                    url: '/admin/getInformList',
+                    type: 'GET',
+                    data: {
+                        page: page,
+                        limit: pageSize,
+                        search: $('#searchInput').val().trim(),
+                        orderBy: orderBy
+                    },
+                    success: function(response) {
+                        if (response.code === 0) {
+                            renderTable(response.data);
+                            totalItems = response.total;
+                            updatePageInfo();
+                            renderPagination(totalItems);
+                        } else {
+                            showMessage('error', response.msg || '获取数据失败');
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error('加载失败:', xhr.statusText);
+                        showMessage('error', '服务器错误');
+                    }
+                });
+            }
+            // 确保在文档加载时初始化排序选择器
+            $(document).ready(function() {
+                // 初始化排序选择器
+                $('#sortSelect').val('newest'); // 设置默认值
+                
+                // 首次加载数据
+                loadInforms(1);
+            });
+            // 新增通知按钮
+            $('#addInformBtn').click(function() {
+                initModal('发布新通知');
+            });
+
+            $('#saveInformBtn').click(function() {
+                const id = $('#informId').val();
+                const url = id ? '/admin/updateInform' : '/admin/addInform';
+                const method = id ? 'PUT' : 'POST';
+
+                const inform = {
+                    id: id || null,
+                    title: $('#title').val().trim(),
+                    content: $('#content').val().trim()
+                };
+
+                if (!inform.title) {
+                    showMessage('error', '通知标题不能为空');
+                    return;
+                }
+                if (!inform.content) {
+                    showMessage('error', '通知内容不能为空');
+                    return;
+                }
+
+                $.ajax({
+                    url: url,
+                    type: method,
+                    contentType: 'application/json',
+                    data: JSON.stringify(inform),
+                    success: function(response) {
+                        if (response.result === 'success') {
+                            showMessage('success', response.message);
+                            loadInforms(currentPage); // 刷新当前页
+                            $('#informModal').modal('hide');
+                        } else {
+                            showMessage('error', response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        showMessage('error', '操作失败: ' + (xhr.responseJSON?.message || xhr.statusText));
+                    }
+                });
+            });
+            // 编辑和删除按钮事件委托
+            $('#informTableBody').on('click', '.btn-edit', function() {
+                const id = $(this).data('id');
+                initModal('编辑通知', id); // 调用initModal并传递标题和ID
+            });
+            $('#informTableBody').on('click', '.btn-delete', function() {
+                const id = $(this).data('id');
+                const informTitle = $(this).closest('tr').find('td:first').text().trim();
+                
+                if (confirm(`确定要删除通知"${informTitle}"吗？此操作不可恢复！`)) {
+                    $.ajax({
+                        url: '/admin/delInformById?id=' + id,
+                        type: 'DELETE',
+                        success: function(response) {
+                            if (response.result === 'success') {
+                                showMessage('success', response.message);
+                                loadInforms(currentPage > 1 && totalItems % pageSize === 1 ? currentPage - 1 : currentPage);
+                            } else {
+                                showMessage('error', response.message);
+                            }
+                        },
+                        error: function() {
+                            showMessage('error', '删除失败');
+                        }
+                    });
+                }
+            });
+            // 在文档加载完成后添加搜索功能
+            $(document).ready(function() {
+                // 即时搜索功能
+                // 只在原有代码中添加搜索输入框的即时监听
+                $('#searchInput').on('input', function() {
+                    loadInforms(1);
+                });
+
+				function renderTable(informs) {
+				    const tbody = $('#informTableBody');
+				    tbody.empty();
+				    const keyword = $('#searchInput').val().trim().toLowerCase();
+				    
+				    if (informs.length === 0) {
+				        tbody.append(`<tr><td colspan="4">${keyword ? '没有找到匹配通知' : '暂无通知数据'}</td></tr>`);
+				        return;
+				    }
+
+				    informs.forEach(inform => {
+				        // 高亮匹配文本
+				        const highlight = (text) => {
+				            if (!keyword) return text;
+				            return text.replace(new RegExp(keyword, 'gi'), 
+				                match => `<span class="highlight">${match}</span>`);
+				        };
+				        
+				        const row = `<tr>
+				            <td>${highlight(inform.title)}</td>
+				            <td>${highlight(inform.content.substring(0,15))}...</td>
+				            <td>${new Date(inform.createTime).toLocaleString()}</td>
+				            <td>
+				                <div class="btn-group-horizontal">
+				                    <button class="btn btn-edit" data-id="${inform.id}" title="编辑">
+				                        <i class="bi bi-pencil"></i> 编辑
+				                    </button>
+				                    <button class="btn btn-delete" data-id="${inform.id}" title="删除">
+				                        <i class="bi bi-trash"></i> 删除
+				                    </button>
+				                </div>
+				            </td>
+				        </tr>`;
+				        tbody.append(row);
+				    });
+				}
+            });
+            // 分页点击事件
+            $('#pagination').on('click', '.page-link', function(e) {
+                e.preventDefault();
+                const page = $(this).data('page');
+                if (page) {
+                    loadInforms(page);
+                }
+            });
+
+            // 从URL参数中获取消息
+            const urlParams = new URLSearchParams(window.location.search);
+            const message = urlParams.get('message');
+            const status = urlParams.get('status');
+            
+            if (message && status) {
+                showMessage(status, message);
+            }
+        });
+    </script>
+</body>
+</html>
